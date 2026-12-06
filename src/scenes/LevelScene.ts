@@ -152,8 +152,8 @@ export class LevelScene extends Phaser.Scene {
       this.add.rectangle(z.x + 2, z.y + 2, z.w, z.h, INK, 0.08)
         .setOrigin(0).setDepth(0.8);
     }
-    // La repisa infantil es flotante: el papel tapiz se ve detrás.
-    if (!(this.level.id === 1 && z.type === 'repisa_alta')) {
+    // Las repisas del Nivel 1 y 2 son flotantes: la pared se ve detrás.
+    if (!((this.level.id === 1 || this.level.id === 2) && z.type === 'repisa_alta')) {
       this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setDepth(1);
     }
   }
@@ -179,6 +179,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Detalles decorativos que hacen que el cuarto se sienta habitado. */
   private drawAmbience(): void {
+    if (this.level.id === 2) { this.drawTileWall(); return; }
     const g = this.add.graphics().setDepth(0);
     // Papel tapiz de puntitos.
     g.fillStyle(0xe8dcc6, 0.5);
@@ -196,6 +197,22 @@ export class LevelScene extends Phaser.Scene {
       g.fillStyle(0x4b4453, 0.25);
       g.fillRect(x, 24, 2, 1);
     }
+  }
+
+  /** Pared de azulejos blancos y menta del laboratorio universitario. */
+  private drawTileWall(): void {
+    const g = this.add.graphics().setDepth(0);
+    const tile = 12;
+    // Azulejos solo hasta la línea del piso; debajo queda la zona de cajas.
+    for (let y = 20; y < 190; y += tile) {
+      for (let x = 0; x < GAME_W; x += tile) {
+        const alt = ((x / tile) + (y / tile)) % 2 === 0;
+        g.fillStyle(alt ? 0xedf2f4 : 0xe3f0ec, 1).fillRect(x, y, tile, tile);
+        g.lineStyle(1, 0xd3dce0, 0.55);
+        g.strokeRect(x, y, tile, tile);
+      }
+    }
+    g.fillStyle(COLORS.mintD, 0.3).fillRect(0, 20, GAME_W, 3);
   }
 
   /** Ventana soleada del cuarto infantil, a la derecha del escritorio. */
@@ -300,9 +317,51 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  /** Estante metálico del laboratorio, atornillado sobre la mesada. */
+  private drawLabShelf(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const backY = z.y + z.h - 16;
+    const frontY = z.y + z.h - 8;
+    const inset = 5;
+
+    g.fillStyle(0x5f7a88, 0.18).fillRect(z.x + 2, z.y + z.h - 3, z.w - 4, 4);
+    g.fillStyle(0xedf2f4, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, backY);
+    g.lineTo(z.x + z.w - inset, backY);
+    g.lineTo(z.x + z.w, frontY);
+    g.lineTo(z.x, frontY);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0xb8c7cf, 0.8);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const yy = backY + (frontY - backY) * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x8fa1ad, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x, frontY); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, backY); g.lineTo(z.x + z.w, frontY); g.strokePath();
+    g.fillStyle(0x8fa1ad, 1).fillTriangle(z.x, backY, z.x + inset, backY, z.x, frontY);
+    g.fillStyle(0x8fa1ad, 1).fillTriangle(z.x + z.w, backY, z.x + z.w - inset, backY, z.x + z.w, frontY);
+
+    g.fillStyle(0xb8c7cf, 1).fillRect(z.x, frontY, z.w, z.y + z.h - frontY);
+    g.fillStyle(0xffffff, 0.55).fillRect(z.x, frontY, z.w, 1);
+    g.fillStyle(0x84c7ae, 0.8).fillRect(z.x + 4, frontY + 2, z.w - 8, 1);
+    g.fillStyle(0x5f7a88, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+
+    for (let x = z.x + 12; x < z.x + z.w - 8; x += 30) {
+      const by = z.y + z.h;
+      g.fillStyle(0x5f7a88, 1).fillRect(x, by, 2, 6);
+      g.fillStyle(0x8fa1ad, 1).fillRect(x + 2, by, 5, 2);
+      g.fillStyle(0x5f7a88, 1).fillRect(x + 2, by + 2, 2, 4);
+    }
+  }
+
   /** Repisa alta en 3/4: plano superior claro, canto medio y soportes oscuros. */
   private drawShelf(z: ZoneDef): void {
     if (this.level.id === 1) { this.drawChildShelf(z); return; }
+    if (this.level.id === 2) { this.drawLabShelf(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     // Fondo panelado de la pared.
     g.fillStyle(0xf3e2c8, 0.96).fillRect(z.x, z.y, z.w, z.h);
@@ -363,8 +422,65 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(INK, 0.08).fillRect(z.x + 2, z.y + z.h + 5, z.w - 4, 2);
   }
 
+  /** Mesada universitaria: superficie gris resistente, cajón y patas metálicas. */
+  private drawLabBench(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const fy = this.floorY();
+    const inset = 6;
+    const topBottom = z.y + z.h;
+    const frontH = 16;
+    const frontBottom = topBottom + frontH;
+
+    g.fillStyle(0x3f4f5a, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(0x6f7f8a, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, z.y);
+    g.lineTo(z.x + z.w - inset, z.y);
+    g.lineTo(z.x + z.w, topBottom);
+    g.lineTo(z.x, topBottom);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0x8fa1ad, 0.5);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const yy = z.y + z.h * t;
+      const pad = inset * (1 - t) + 6;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x3f4f5a, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x + z.w - inset, z.y); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x, topBottom); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, z.y); g.lineTo(z.x + z.w, topBottom); g.strokePath();
+
+    // Frente y cajón inferior.
+    g.fillStyle(0x4f5f6a, 1).fillRect(z.x, topBottom, z.w, frontH);
+    g.fillStyle(0x8fa1ad, 0.8).fillRect(z.x, topBottom, z.w, 1);
+    g.fillStyle(0x3f4f5a, 1).fillRect(z.x, frontBottom - 1, z.w, 1);
+    g.fillStyle(0x84c7ae, 0.8).fillRect(z.x + 6, topBottom + 1, z.w - 12, 1);
+    const dw = 42, dx = z.x + (z.w - dw) / 2, dy = topBottom + 4, dh = frontH - 7;
+    g.fillStyle(0x5f6f7a, 1).fillRect(dx, dy, dw, dh);
+    g.fillStyle(0x8fa1ad, 0.5).fillRect(dx, dy, dw, 1);
+    g.fillStyle(0x2f3f4a, 0.8).fillRect(dx, dy + dh - 1, dw, 1);
+    g.fillStyle(0xd3dce0, 1).fillRect(dx + Math.floor(dw / 2) - 5, dy + Math.floor(dh / 2), 10, 1);
+
+    const legW = 7;
+    if (fy > frontBottom) {
+      g.fillStyle(0x2f3f4a, 0.3).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, fy - frontBottom);
+      const leg = (x: number) => {
+        g.fillStyle(0x5f6f7a, 1).fillRect(x, frontBottom, legW, fy - frontBottom);
+        g.fillStyle(0x8fa1ad, 0.55).fillRect(x, frontBottom, 1, fy - frontBottom);
+        g.fillStyle(0x3f4f5a, 0.9).fillRect(x + legW - 1, frontBottom, 1, fy - frontBottom);
+      };
+      leg(z.x + 4);
+      leg(z.x + z.w - legW - 4);
+      g.fillStyle(0x4f5f6a, 1).fillRect(z.x + legW + 5, fy - 3, z.w - 2 * legW - 10, 3);
+      g.fillStyle(0x3f4f5a, 1).fillRect(z.x + legW + 5, fy - 1, z.w - 2 * legW - 10, 1);
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.85, 4, 0x2e2a36, 0.2).setDepth(1.25);
+    }
+  }
+
   /** Mesada 3/4: tablero escorzado, frente con cajones y patas hasta el piso. */
   private drawBench(z: ZoneDef): void {
+    if (this.level.id === 2) { this.drawLabBench(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     const fy = this.floorY();
     const inset = 5;
@@ -587,9 +703,10 @@ export class LevelScene extends Phaser.Scene {
   private drawFloor(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.2);
     const child = this.level.id === 1;
-    const a = child ? 0xdfb48c : FLOOR.a;
-    const b = child ? 0xd2a577 : FLOOR.b;
-    const seam = child ? 0x9b6b45 : FLOOR.seam;
+    const lab = this.level.id === 2;
+    const a = child ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.a;
+    const b = child ? 0xd2a577 : lab ? 0xc3ced4 : FLOOR.b;
+    const seam = child ? 0x9b6b45 : lab ? 0x9aaab3 : FLOOR.seam;
     const floorTop = z.y + 5;
     const rows = Math.ceil((z.h - 5) / 6);
     for (let row = 0; row < rows; row++) {
@@ -612,12 +729,12 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(FLOOR.baseLight, 0.35).fillRect(z.x, z.y + z.h - 1, z.w, 1);
 
     // Zócalo y sombra marcada pared-suelo.
-    g.fillStyle(child ? 0x7d5133 : FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
-    g.fillStyle(child ? 0xdfb48c : FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
-    g.fillStyle(child ? 0x7d5133 : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
+    g.fillStyle(child ? 0x7d5133 : lab ? 0x8fa1ad : FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
+    g.fillStyle(child ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
+    g.fillStyle(child ? 0x7d5133 : lab ? 0x6f8a9a : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
     g.fillStyle(INK, 0.16).fillRect(z.x, z.y + 5, z.w, 4);
 
-    if (z.h >= 20) {
+    if (z.h >= 20 && !lab) {
       const rw = Math.min(78, z.w * 0.52), rh = Math.min(15, z.h - 10);
       const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 3;
       const topY2 = cy - rh / 2, botY2 = cy + rh / 2;
@@ -702,6 +819,16 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(METAL.dark, 1).fillRect(z.x + 4, sy + 2, z.w - 8, 1);
     g.fillStyle(METAL.deep, 0.35).fillRect(z.x + 4, sy + 3, z.w - 8, 2);
     g.fillStyle(METAL.deep, 0.4).fillRect(z.x + 3, z.y + z.h - 7, z.w - 6, 4);
+
+    if (this.level.id === 2) {
+      // Balda superior y gancho para la bata.
+      const topShelf = z.y + 22;
+      g.fillStyle(METAL.light, 1).fillRect(z.x + 4, topShelf, z.w - 8, 2);
+      g.fillStyle(METAL.dark, 1).fillRect(z.x + 4, topShelf + 2, z.w - 8, 1);
+      g.fillStyle(0xd3dce0, 1).fillRect(z.x + z.w - 14, z.y + 30, 2, 9);
+      g.fillRect(z.x + z.w - 16, z.y + 37, 4, 2);
+      g.fillStyle(0x8fa1ad, 1).fillRect(z.x + z.w - 16, z.y + 39, 4, 1);
+    }
 
     // Base que descansa sobre el piso.
     if (fy > z.y + z.h) {

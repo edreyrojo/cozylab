@@ -141,17 +141,23 @@ Ahora mismo el juego usa placeholders pixel art generados en
 
 Si falta un PNG, se usa el placeholder de esa clave automáticamente.
 
-### Set visual del Nivel 1 (vertical slice)
+### Sets visuales de los Niveles 1 y 2
 
-El Nivel 1 ya usa el set de la infancia: ventana con cortina y sol, escritorio
+El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
 los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `vaso_crayones`,
-`dibujo_celula` y `lampara_noche`. Los niveles 4–5 usan contenedores plásticos.
-El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
-`hud_sound_off`).
+`dibujo_celula` y `lampara_noche`.
 
-Los niveles 2–5 conservan por ahora los sets de laboratorio/aula; la idea es
-aplicar el mismo pipeline de escenografía nueva capítulo por capítulo.
+El Nivel 2 usa el set universitario: pared de azulejos blancos y menta, piso de
+linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
+casillero alto con balda, gancho y puerta. Añade `piseta`, `mochila` y el termo
+de agua, además de la gradilla y los tubos.
+
+Los niveles 4–5 usan contenedores plásticos. El HUD pasó a iconos de 16×16
+(`hud_menu`, `hud_reset`, `hud_sound_on`, `hud_sound_off`).
+
+Los niveles 3–5 conservan por ahora sus sets; la idea es aplicar el mismo
+pipeline de escenografía nueva capítulo por capítulo.
 
 ### Textos y notas
 

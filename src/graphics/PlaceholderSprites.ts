@@ -159,7 +159,11 @@ const MAPS: Record<string, string[]> = {
   lampara_noche: [
     '..kkkk....', '.kyyyyk...', '.kywwyk...', '.kyyyyk...', '..kkkk....',
     '...kk.....', '...kk.....', '...kk.....', '...kk.....', '..kkkk....',
-    '.kmmmmk...', '.kkkkkk...', '..........', '..........']
+    '.kmmmmk...', '.kkkkkk...', '..........', '..........'],
+  mochila: [
+    '............', '...kkkkkk...', '..kbbbbbbk..', '.kb......bk.', '.kbbbbbbbbk.',
+    '.kbbwwwwbbk.', '.kbbwwwwbbk.', '.kbbbbbbbbk.', '.kbbbbbbbbk.', '..kkkkkkkk..',
+    '............', '............']
 };
 
 function fromMap(scene: Phaser.Scene, key: string, rows: string[]): void {
