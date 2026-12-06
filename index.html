@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="description" content="Cozy Lab: un juego relajante de ordenar un laboratorio, pixel art y pensado para jugar en el celular." />
+  <meta name="theme-color" content="#a8dcc6" />
+  <meta name="color-scheme" content="light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cozy Lab" />
+  <meta property="og:title" content="Cozy Lab: Unpacking" />
+  <meta property="og:description" content="Un juego relajante de ordenar un laboratorio, hecho con cariño." />
+  <meta property="og:image" content="/icons/icon-512.png" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <title>Cozy Lab: Unpacking</title>
+  <style>
+    @font-face {
+      font-family: 'VT323';
+      src: url('/fonts/VT323-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    html, body { margin: 0; height: 100%; background: #2e2a36; overflow: hidden; overscroll-behavior: none;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    body { font-family: 'VT323', 'Courier New', monospace; }
+    #game { width: 100%; height: 100%; height: 100dvh; }
+    canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
+    #rotate {
+      display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px; background: #2e2a36; color: #f6efdc; text-align: center;
+      font-family: 'VT323', 'Courier New', monospace; font-size: 28px; letter-spacing: 1px;
+    }
+    #rotate .icon { font-size: 56px; color: #a8dcc6; line-height: 1; }
+    @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+      #rotate { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Cozy Lab: juego de ordenar un laboratorio"></main>
+  <div id="rotate" aria-hidden="true"><span class="icon">↻</span><span>Gira tu teléfono</span></div>
+  <noscript>Cozy Lab necesita JavaScript para funcionar.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

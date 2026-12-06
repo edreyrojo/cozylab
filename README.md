@@ -1,0 +1,156 @@
+# Cozy Lab: Unpacking
+
+Juego relajante de ordenar un laboratorio, inspirado en *Unpacking*. Hecho con
+**Vite + TypeScript + Phaser 3**, pixel art y formato vertical para celular
+(también jugable en PC).
+
+- 2 niveles jugables: **Tu primer casillero** y **Mesada de Química**.
+- Los niveles 3 y 4 están preparados en `src/data/levels/` como "Próximamente".
+- Progreso y posiciones guardados en `localStorage`.
+- Sonido generado con Web Audio (sin archivos de audio) y vibración en celular.
+- PWA instalable y con soporte offline.
+
+## Requisitos
+
+- Node.js 20 o superior.
+- npm.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev
+```
+
+Vite imprime una URL local y una URL de red (`Network`). Para probar en el
+celular, abre la URL de red desde el teléfono estando en la misma Wi-Fi.
+
+> La instalación como PWA y el service worker necesitan HTTPS o `localhost`.
+> En la URL de red por HTTP el juego funciona, pero el modo offline/instalación
+> no se activa hasta desplegarlo (Vercel ya entrega HTTPS).
+
+Otros comandos:
+
+```bash
+npm run build      # comprueba tipos y genera dist/
+npm run preview    # sirve dist/ para probar la build
+npm run typecheck  # solo TypeScript
+```
+
+## Desplegar en GitHub + Vercel
+
+1. Crea el repositorio (una sola vez):
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Cozy Lab: primer nivel jugable"
+   git branch -M main
+   git remote add origin https://github.com/TU-USUARIO/cozy-lab.git
+   git push -u origin main
+   ```
+
+2. En [vercel.com](https://vercel.com), **Add New → Project** e importa el repo.
+   Vercel detecta Vite automáticamente. Si no, usa:
+   - Framework: `Vite`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+
+3. Deploy. Cada push a `main` vuelve a desplegar. `vercel.json` ya incluye los
+   headers de caché para el service worker, la fuente y los iconos.
+
+### Instalar en el celular
+
+- **Android / Chrome:** menú → "Instalar aplicación" o "Añadir a pantalla de inicio".
+- **iPhone / Safari:** Compartir → "Añadir a pantalla de inicio".
+
+El manifest bloquea la orientación vertical en modo instalado. En navegador,
+si giras el teléfono, aparece un aviso para volver a vertical.
+
+## Cómo jugar
+
+- Toca una caja para abrirla.
+- Arrastra un objeto a su sitio. La sombra indica dónde va a caer.
+- El objeto flota sobre el dedo para que no tapes el destino.
+- Toca un objeto colocado para girarlo (o cambiar su variante).
+- Algunas puertas se abren tocándolas.
+- Los objetos en rojo están mal colocados: muévelos a otra zona.
+- En PC: `Esc` vuelve al menú y `R` dos veces reinicia el nivel.
+
+## Editar contenido
+
+### Niveles
+
+Cada nivel vive en `src/data/levels/levelN.json` y se carga automáticamente.
+La estructura está tipada en `src/types/level.ts`.
+
+- `zones`: superficies donde se puede soltar algo (`mesada`, `repisa_alta`,
+  `gabinete_interno`, `gradilla`, `escritorio_personal`, `piso`). Una zona con
+  `"door": true` empieza cerrada y se abre tocándola.
+- `boxes`: cajas de la bandeja. Cada caja lista los `id` de los objetos que
+  contiene.
+- `items`: definición de cada objeto. `valid` son los tipos de zona aceptados;
+  `invalidMsg` es el mensaje cuando no encaja. `count` permite varias copias;
+  `message` muestra una nota cariñosa al colocarlo bien.
+- `hosts`: para objetos que ofrecen huecos, como la gradilla con los tubos.
+- `ending`: la nota de la polaroid final.
+
+Para añadir un nivel: copia un JSON existente, cambia `id`, rellena zonas, cajas
+e items y pon `"ready": true`. El menú lo desbloquea al completar el anterior.
+
+Los `uid` de cada copia se generan solos y son únicos aunque el mismo objeto
+aparezca en varias cajas.
+
+### Sprites
+
+Ahora mismo el juego usa placeholders pixel art generados en
+`src/graphics/PlaceholderSprites.ts`. Para usar tus PNG:
+
+1. Exporta cada sprite en Aseprite a **1x** (sin escalar), idealmente 12x12 a
+   16x16, con fondo transparente.
+2. Guárdalo como `public/assets/sprites/<clave>.png` (misma clave que
+   `ASSET_KEYS`).
+3. Añade la clave en `src/config/AssetManifest.ts` si es nueva.
+4. Pon `USE_REAL_SPRITES = true`.
+
+Si falta un PNG, se usa el placeholder de esa clave automáticamente.
+
+### Textos y notas
+
+Los mensajes personales están en los JSON (`message` de cada item y `ending`).
+La fuente pixel es **VT323** (`public/fonts/VT323-Regular.ttf`, licencia OFL).
+
+## Estructura
+
+```
+src/
+  config/       tamaño del juego, paleta, estilos de texto, sprites
+  data/levels/  niveles JSON (se cargan solos)
+  graphics/     generador de sprites placeholder
+  scenes/       Boot, Menú, Nivel, Polaroid final
+  systems/      arrastre, validación de zonas, guardado, audio
+  types/        tipos de los niveles
+public/
+  assets/sprites/  PNG opcionales
+  fonts/           VT323 + licencia
+  icons/           iconos PWA
+```
+
+## Notas de despliegue
+
+- El service worker se actualiza solo (`registerType: 'autoUpdate'`). Si acabas
+  de desplegar y ves la versión anterior, recarga una vez más o cierra y abre
+  la PWA.
+- El bundle principal ronda 350 KB gzip; el aviso de tamaño de Vite está
+  subido a 1600 KB porque Phaser pesa lo suyo.
+- Si cambias el nombre del repo o lo sirves en un subdirectorio, revisa `base`
+  en `vite.config.ts` y `start_url`/`scope` del manifest.
+- Los iconos están en `public/icons/` (192 y 512). Reemplázalos por tu arte si
+  quieres.
+
+## Créditos
+
+- [Phaser 3](https://phaser.io/) — motor del juego.
+- [Vite](https://vitejs.dev/) y `vite-plugin-pwa`.
+- [VT323](https://fonts.google.com/specimen/VT323) — fuente pixel (SIL OFL).
+- Hecho con cariño para alguien que ordena el laboratorio mejor que nadie.

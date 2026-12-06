@@ -1,0 +1,44 @@
+{
+  "id": 2,
+  "title": "Mesada de Química",
+  "subtitle": "Vidrio, reactivos y mucho cuidado",
+  "ready": true,
+  "zones": [
+    { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 32 },
+    { "id": "mesada", "type": "mesada", "label": "mesada de trabajo", "x": 8, "y": 66, "w": 164, "h": 56 },
+    { "id": "gabinete", "type": "gabinete_interno", "label": "gabinete", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
+    { "id": "rincon", "type": "escritorio_personal", "label": "tu rincón", "x": 96, "y": 130, "w": 76, "h": 74 },
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 10 }
+  ],
+  "boxes": [
+    { "id": "caja1", "x": 50, "y": 234, "items": ["erlenmeyer", "probeta", "balanza", "piseta"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["gradilla", "tubo", "peluche", "postit"] }
+  ],
+  "items": [
+    { "id": "erlenmeyer", "name": "el matraz", "sprite": "erlenmeyer", "material": "vidrio", "count": 2,
+      "valid": ["mesada", "repisa_alta", "gabinete_interno"], "invalidMsg": "El material de vidrio va en la mesada, la repisa o el gabinete." },
+    { "id": "probeta", "name": "la probeta", "sprite": "probeta", "material": "vidrio", "count": 2,
+      "valid": ["mesada", "gabinete_interno", "repisa_alta"], "invalidMsg": "Las probetas se guardan con el resto del vidrio, no ahí." },
+    { "id": "balanza", "name": "la balanza", "sprite": "balanza", "material": "metal",
+      "valid": ["mesada"], "invalidMsg": "La balanza necesita una superficie firme: la mesada." },
+    { "id": "piseta", "name": "la piseta", "sprite": "piseta", "material": "plastico",
+      "valid": ["mesada", "gabinete_interno"], "invalidMsg": "La piseta con agua destilada va en la mesada o el gabinete." },
+    { "id": "gradilla", "name": "la gradilla", "sprite": "gradilla", "material": "plastico",
+      "valid": ["mesada"], "invalidMsg": "La gradilla se apoya sobre la mesada.",
+      "hosts": { "type": "gradilla", "label": "la gradilla", "w": 36, "h": 36,
+        "slots": [ { "ox": -12, "oy": -4 }, { "ox": -4, "oy": -4 }, { "ox": 4, "oy": -4 }, { "ox": 12, "oy": -4 } ] } },
+    { "id": "tubo", "name": "el tubo de ensayo", "sprite": "tubo", "material": "vidrio", "count": 4,
+      "valid": ["gradilla"], "invalidMsg": "Los tubos de ensayo encajan en la gradilla. Primero coloca la gradilla." },
+    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El microbio prefiere tu rincón, lejos de los reactivos.",
+      "message": "Este microbio te cuida mientras trabajas." },
+    { "id": "postit", "name": "el post-it", "sprite": "postit", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El post-it se ve mejor en tu rincón.",
+      "message": "Eres mi experimento favorito." }
+  ],
+  "ending": {
+    "title": "Nota de laboratorio #2",
+    "message": "Conclusión: los mejores experimentos son los que hacemos juntos.",
+    "date": "Con todo mi cariño"
+  }
+}

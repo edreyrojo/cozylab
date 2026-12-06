@@ -1,0 +1,41 @@
+{
+  "id": 1,
+  "title": "Tu primer casillero",
+  "subtitle": "Tu primer día en el laboratorio",
+  "ready": true,
+  "zones": [
+    { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 34 },
+    { "id": "casillero", "type": "gabinete_interno", "label": "casillero", "x": 8, "y": 70, "w": 78, "h": 112, "door": true },
+    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 94, "y": 70, "w": 78, "h": 112 },
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
+  ],
+  "boxes": [
+    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["calculadora", "micropipeta", "taza", "foto"] }
+  ],
+  "items": [
+    { "id": "bata", "name": "la bata", "sprite": "bata_doblada", "altSprite": "bata_colgada", "material": "papel",
+      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "La bata va en el casillero o la repisa, doblada o colgada." },
+    { "id": "gafas", "name": "las gafas", "sprite": "gafas", "material": "plastico",
+      "valid": ["gabinete_interno", "repisa_alta", "escritorio_personal"], "invalidMsg": "Las gafas de seguridad no van en el piso." },
+    { "id": "libreta", "name": "la libreta", "sprite": "libreta", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La libreta se guarda en tu escritorio o en la repisa." },
+    { "id": "marcadores", "name": "los marcadores", "sprite": "marcadores", "material": "plastico",
+      "valid": ["escritorio_personal", "gabinete_interno"], "invalidMsg": "Los marcadores van en el escritorio o el casillero." },
+    { "id": "calculadora", "name": "la calculadora", "sprite": "calculadora", "material": "plastico",
+      "valid": ["escritorio_personal", "repisa_alta", "gabinete_interno"], "invalidMsg": "La calculadora no va en el piso." },
+    { "id": "micropipeta", "name": "la micropipeta", "sprite": "micropipeta", "material": "plastico",
+      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "La micropipeta es delicada: al casillero o a la repisa." },
+    { "id": "taza", "name": "la taza", "sprite": "taza", "material": "vidrio",
+      "valid": ["escritorio_personal"], "invalidMsg": "¡Ojo! No metas la taza a la zona estéril. Mejor en tu escritorio.",
+      "message": "Tu taza favorita. Siempre llena de café y buenas ideas." },
+    { "id": "foto", "name": "la foto", "sprite": "polaroid", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Esta foto merece un lugar mejor que ese.",
+      "message": "Nosotros, el mejor experimento de mi vida." }
+  ],
+  "ending": {
+    "title": "Nota de laboratorio #1",
+    "message": "Hipótesis: contigo hasta lo cotidiano se vuelve especial. Resultado: confirmado.",
+    "date": "Con todo mi cariño"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "cozy-lab",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Cozy Lab: Unpacking — un juego relajante de ordenar un laboratorio en pixel art.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "phaser": "^3.80.1" },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "vite": "^5.4.0",
+    "vite-plugin-pwa": "^0.21.0"
+  }
+}
