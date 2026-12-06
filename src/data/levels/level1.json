@@ -1,41 +1,40 @@
 {
   "id": 1,
-  "title": "Tu primer casillero",
-  "subtitle": "Día 1 en el laboratorio",
+  "title": "El rincón de los descubrimientos",
+  "subtitle": "Niñez · donde empezó la chispa",
   "ready": true,
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 34 },
-    { "id": "casillero", "type": "gabinete_interno", "label": "casillero", "x": 8, "y": 70, "w": 78, "h": 112, "door": true },
-    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 94, "y": 70, "w": 78, "h": 48 },
+    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 8, "y": 70, "w": 164, "h": 48 },
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
   ],
   "boxes": [
-    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["calculadora", "micropipeta", "taza", "foto"] }
+    { "id": "caja1", "x": 50, "y": 234, "items": ["lupa", "frasco", "microscopio_juguete", "crayones"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche"] }
   ],
   "items": [
-    { "id": "bata", "name": "la bata", "sprite": "bata_doblada", "altSprite": "bata_colgada", "material": "papel",
-      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "La bata va en el casillero o la repisa, doblada o colgada." },
-    { "id": "gafas", "name": "las gafas", "sprite": "gafas", "material": "plastico",
-      "valid": ["gabinete_interno", "repisa_alta", "escritorio_personal"], "invalidMsg": "Las gafas de seguridad no van en el piso." },
-    { "id": "libreta", "name": "la libreta", "sprite": "libreta", "material": "papel",
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La libreta se guarda en tu escritorio o en la repisa." },
-    { "id": "marcadores", "name": "los marcadores", "sprite": "marcadores", "material": "plastico",
-      "valid": ["escritorio_personal", "gabinete_interno"], "invalidMsg": "Los marcadores van en el escritorio o el casillero." },
-    { "id": "calculadora", "name": "la calculadora", "sprite": "calculadora", "material": "plastico",
-      "valid": ["escritorio_personal", "repisa_alta", "gabinete_interno"], "invalidMsg": "La calculadora no va en el piso." },
-    { "id": "micropipeta", "name": "la micropipeta", "sprite": "micropipeta", "material": "plastico",
-      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "La micropipeta es delicada: al casillero o a la repisa." },
-    { "id": "taza", "name": "la taza", "sprite": "taza", "material": "vidrio",
-      "valid": ["escritorio_personal"], "invalidMsg": "¡Ojo! No metas la taza a la zona estéril. Mejor en tu escritorio.",
-      "message": "Tu taza favorita. Siempre llena de café y buenas ideas." },
-    { "id": "foto", "name": "la foto", "sprite": "polaroid", "material": "papel",
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Esta foto merece un lugar mejor que ese.",
-      "message": "Nosotros, el mejor experimento de mi vida." }
+    { "id": "lupa", "name": "la lupa de plástico", "sprite": "lupa", "material": "plastico",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La lupa vive en el escritorio o la repisa, con los descubrimientos." },
+    { "id": "frasco", "name": "los frascos de tesoros", "sprite": "frasco", "material": "vidrio", "count": 2,
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "Los frascos con hojas y piedritas van en la repisa o el escritorio." },
+    { "id": "microscopio_juguete", "name": "el microscopio de juguete", "sprite": "microscopio_juguete", "material": "plastico", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El microscopio de juguete va en el escritorio o la repisa.",
+      "message": "Tenía menos aumentos que curiosidad." },
+    { "id": "crayones", "name": "los crayones", "sprite": "marcadores", "material": "papel",
+      "valid": ["escritorio_personal"], "invalidMsg": "Los crayones se quedan en el escritorio, junto a los dibujos." },
+    { "id": "cuaderno", "name": "el cuaderno de campo", "sprite": "libreta", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Tu cuaderno de campo va en el escritorio o en la repisa.",
+      "message": "Tu primer cuaderno: aquí empezó todo." },
+    { "id": "libro_animales", "name": "el libro de animales", "sprite": "libro_animales", "material": "papel", "traveling": true,
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "El libro de animales merece la repisa o el escritorio.",
+      "message": "Las páginas que más se abrieron." },
+    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere el escritorio o la repisa.",
+      "message": "El microbio que te acompaña desde el primer día." }
   ],
   "ending": {
-    "title": "Nota de laboratorio #1",
-    "message": "Hipótesis: contigo todo encaja. Resultado: confirmado.",
+    "title": "Nota del cuaderno #1",
+    "message": "Todo empezó haciendo preguntas pequeñas sobre el mundo grande.",
     "date": "Con todo mi cariño"
   }
 }

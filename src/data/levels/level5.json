@@ -1,0 +1,52 @@
+{
+  "id": 5,
+  "title": "Tu propio laboratorio",
+  "subtitle": "El futuro que construiste",
+  "ready": true,
+  "zones": [
+    { "id": "repisa", "type": "repisa_alta", "label": "repisa de recuerdos", "x": 8, "y": 28, "w": 164, "h": 32 },
+    { "id": "mesada", "type": "mesada", "label": "tu mesada", "x": 8, "y": 66, "w": 164, "h": 34 },
+    { "id": "gabinete", "type": "gabinete_interno", "label": "gabinete", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
+    { "id": "rincon", "type": "escritorio_personal", "label": "tu escritorio", "x": 96, "y": 130, "w": 76, "h": 40 },
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
+  ],
+  "boxes": [
+    { "id": "caja1", "x": 50, "y": 234, "items": ["microscopio", "balanza", "incubadora", "tesis", "placa"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["microscopio_juguete", "peluche", "foto", "postit", "plantita", "taza"] }
+  ],
+  "items": [
+    { "id": "microscopio", "name": "el microscopio binocular", "sprite": "microscopio", "material": "metal",
+      "valid": ["mesada"], "invalidMsg": "El microscopio binocular va en la mesada, con espacio para mirar.",
+      "message": "El binocular que algún día soñaste." },
+    { "id": "balanza", "name": "la balanza analítica", "sprite": "balanza", "material": "metal",
+      "valid": ["mesada"], "invalidMsg": "La balanza analítica necesita la mesada." },
+    { "id": "incubadora", "name": "la incubadora", "sprite": "incubadora", "material": "metal",
+      "valid": ["mesada", "gabinete_interno"], "invalidMsg": "La incubadora va en la mesada o el gabinete." },
+    { "id": "tesis", "name": "la tesis empastada", "sprite": "tesis", "material": "papel",
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "La tesis merece la repisa o el escritorio.",
+      "message": "Años de preguntas, ahora en un libro." },
+    { "id": "placa", "name": "el reconocimiento", "sprite": "placa", "material": "metal",
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "El reconocimiento se ve mejor en la repisa o el escritorio." },
+    { "id": "microscopio_juguete", "name": "el microscopio de juguete", "sprite": "microscopio_juguete", "material": "plastico", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El microscopio de juguete va en tu escritorio o la repisa.",
+      "message": "El que empezó todo, ahora junto al grande." },
+    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche sigue prefiriendo tu escritorio o la repisa.",
+      "message": "El microbio que vio nacer todo esto." },
+    { "id": "foto", "name": "la foto polaroid", "sprite": "polaroid", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La foto merece tu escritorio o la repisa.",
+      "message": "Nosotros, en el lugar que construiste." },
+    { "id": "postit", "name": "la nota", "sprite": "postit", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La nota se ve mejor en tu escritorio o la repisa.",
+      "message": "Siempre admirándote." },
+    { "id": "plantita", "name": "la plantita", "sprite": "plantita", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La plantita va en el escritorio o la repisa, buscando luz." },
+    { "id": "taza", "name": "la taza de siempre", "sprite": "taza", "material": "vidrio", "traveling": true,
+      "valid": ["escritorio_personal"], "invalidMsg": "La taza de siempre se queda en tu escritorio." }
+  ],
+  "ending": {
+    "title": "Nota final",
+    "message": "De mirar hojas con una lupa a cambiar el mundo desde tu propio laboratorio.",
+    "date": "Siempre admirándote"
+  }
+}

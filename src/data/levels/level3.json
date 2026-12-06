@@ -1,5 +1,43 @@
 {
-  "id": 3, "title": "Microbiología", "subtitle": "Próximamente", "ready": false,
-  "zones": [], "boxes": [], "items": [],
-  "ending": { "title": "Nota de laboratorio #3", "message": "Escribe aquí tu mensaje." }
+  "id": 3,
+  "title": "El salón de ciencias",
+  "subtitle": "Docencia · secundaria",
+  "ready": true,
+  "zones": [
+    { "id": "repisa", "type": "repisa_alta", "label": "estante de material", "x": 8, "y": 28, "w": 164, "h": 34 },
+    { "id": "gabinete", "type": "gabinete_interno", "label": "armario de material", "x": 8, "y": 70, "w": 78, "h": 112, "door": true },
+    { "id": "escritorio", "type": "escritorio_personal", "label": "escritorio de profesora", "x": 94, "y": 70, "w": 78, "h": 48 },
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
+  ],
+  "boxes": [
+    { "id": "caja1", "x": 50, "y": 234, "items": ["gises", "maqueta_adn", "lupa", "sellos", "libretas"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["taza", "libro_animales", "peluche"] }
+  ],
+  "items": [
+    { "id": "gises", "name": "los gises", "sprite": "marcadores", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta", "gabinete_interno"], "invalidMsg": "Los gises van cerca del escritorio o el armario de material." },
+    { "id": "maqueta_adn", "name": "la maqueta de ADN", "sprite": "maqueta_adn", "material": "plastico",
+      "valid": ["escritorio_personal", "repisa_alta", "gabinete_interno"], "invalidMsg": "La maqueta de ADN va en el escritorio, la repisa o el armario." },
+    { "id": "lupa", "name": "la lupa de mano", "sprite": "lupa", "material": "plastico", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La lupa de mano va en el escritorio o la repisa.",
+      "message": "La misma lupa con la que mirabas hojas, ahora en clase." },
+    { "id": "sellos", "name": "los sellos de estrellita", "sprite": "sellos", "material": "plastico",
+      "valid": ["escritorio_personal", "gabinete_interno"], "invalidMsg": "Los sellos van en el escritorio o el armario." },
+    { "id": "libretas", "name": "las libretas de tus alumnos", "sprite": "libreta", "material": "papel", "count": 3,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Las libretas de los alumnos van en el escritorio o la repisa." },
+    { "id": "taza", "name": "la taza de café", "sprite": "taza", "material": "vidrio", "traveling": true,
+      "valid": ["escritorio_personal"], "invalidMsg": "La taza se queda en tu escritorio, lejos de las maquetas.",
+      "message": "La taza que sobrevive al horario escolar." },
+    { "id": "libro_animales", "name": "el libro de animales", "sprite": "libro_animales", "material": "papel", "traveling": true,
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "El viejo libro de animales merece la repisa o el escritorio.",
+      "message": "Tu viejo libro, ahora prestado a tus alumnos." },
+    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere tu escritorio o la repisa.",
+      "message": "También vino a clase, escondido en tu bolsa." }
+  ],
+  "ending": {
+    "title": "Nota de clase #3",
+    "message": "Enseñar también es sembrar curiosidad en alguien más.",
+    "date": "Con todo mi cariño"
+  }
 }

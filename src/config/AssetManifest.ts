@@ -12,7 +12,11 @@ export const ASSET_KEYS: string[] = [
   // Nivel 1
   'bata_doblada', 'bata_colgada', 'gafas', 'libreta', 'marcadores', 'calculadora', 'micropipeta', 'taza', 'polaroid',
   // Nivel 2
-  'erlenmeyer', 'probeta', 'tubo', 'gradilla', 'piseta', 'balanza', 'peluche', 'postit'
+  'erlenmeyer', 'probeta', 'tubo', 'gradilla', 'piseta', 'balanza', 'peluche', 'postit',
+  // Historia: de la lupa al microscopio
+  'lupa', 'frasco', 'microscopio_juguete', 'libro_animales', 'audifonos', 'botella',
+  'sellos', 'maqueta_adn', 'pipeta_set', 'puntas', 'petri', 'vortex', 'hielera',
+  'cronometro', 'laptop', 'microscopio', 'incubadora', 'tesis', 'placa', 'plantita'
 ];
 
 export const spritePath = (key: string): string => `assets/sprites/${key}.png`;

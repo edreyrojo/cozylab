@@ -26,11 +26,11 @@ export class MenuScene extends Phaser.Scene {
     help.on('pointerdown', () => { audio.unlock(); audio.carton(); this.showHelp(); });
 
     LEVELS.forEach((lv, i) => {
-      const y = 126 + i * 40;
+      const y = 118 + i * 34;
       const open = lv.ready && lv.id <= SaveManager.unlocked;
       const done = SaveManager.isCompleted(lv.id);
       const progress = SaveManager.hasProgress(lv.id);
-      const r = this.add.rectangle(GAME_W / 2, y, 168, 34, done ? COLORS.mint : COLORS.cream)
+      const r = this.add.rectangle(GAME_W / 2, y, 168, 32, done ? COLORS.mint : COLORS.cream)
         .setStrokeStyle(1, COLORS.ink).setAlpha(open ? 1 : 0.55);
       this.add.text(GAME_W / 2, y - 7, `${lv.id}. ${lv.title}`, {
         ...textStyle('#4b4453', 10, true), wordWrap: { width: 160 }, align: 'center'

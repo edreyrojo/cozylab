@@ -1,44 +1,54 @@
 {
   "id": 2,
-  "title": "Mesada de Química",
-  "subtitle": "Vidrio y reactivos",
+  "title": "Primer laboratorio",
+  "subtitle": "Universidad · biología experimental",
   "ready": true,
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 32 },
-    { "id": "mesada", "type": "mesada", "label": "mesada de trabajo", "x": 8, "y": 66, "w": 164, "h": 34 },
-    { "id": "gabinete", "type": "gabinete_interno", "label": "gabinete", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
+    { "id": "mesada", "type": "mesada", "label": "mesada compartida", "x": 8, "y": 66, "w": 164, "h": 34 },
+    { "id": "gabinete", "type": "gabinete_interno", "label": "casillero", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
     { "id": "rincon", "type": "escritorio_personal", "label": "tu rincón", "x": 96, "y": 130, "w": 76, "h": 40 },
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
   ],
   "boxes": [
-    { "id": "caja1", "x": 50, "y": 234, "items": ["erlenmeyer", "probeta", "balanza", "piseta"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["gradilla", "tubo", "peluche", "postit"] }
+    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores", "micropipeta", "audifonos", "cuaderno"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["erlenmeyer", "probeta", "gradilla", "tubo", "peluche", "botella"] }
   ],
   "items": [
+    { "id": "bata", "name": "la bata", "sprite": "bata_doblada", "altSprite": "bata_colgada", "material": "papel",
+      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "La bata va en el casillero o la repisa, doblada o colgada." },
+    { "id": "gafas", "name": "las gafas de seguridad", "sprite": "gafas", "material": "plastico",
+      "valid": ["gabinete_interno", "repisa_alta", "escritorio_personal"], "invalidMsg": "Las gafas de seguridad no van en el piso." },
+    { "id": "libreta", "name": "la libreta de laboratorio", "sprite": "libreta", "material": "papel",
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "La libreta nueva se guarda en tu rincón o en la repisa." },
+    { "id": "marcadores", "name": "los marcadores indelebles", "sprite": "marcadores", "material": "plastico",
+      "valid": ["escritorio_personal", "gabinete_interno"], "invalidMsg": "Los marcadores van en el escritorio o el casillero." },
+    { "id": "micropipeta", "name": "la primera micropipeta", "sprite": "micropipeta", "material": "plastico",
+      "valid": ["gabinete_interno", "repisa_alta", "mesada"], "invalidMsg": "La micropipeta es delicada: al casillero, la repisa o la mesada." },
+    { "id": "audifonos", "name": "los audífonos", "sprite": "audifonos", "material": "plastico",
+      "valid": ["gabinete_interno", "escritorio_personal"], "invalidMsg": "Los audífonos van en el casillero o en tu rincón." },
+    { "id": "cuaderno", "name": "el viejo cuaderno de campo", "sprite": "libreta", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El cuaderno de campo sigue contigo: dale un lugar en tu rincón o la repisa.",
+      "message": "El cuaderno de campo sigue contigo; ahora huele a laboratorio." },
     { "id": "erlenmeyer", "name": "el matraz", "sprite": "erlenmeyer", "material": "vidrio", "count": 2,
       "valid": ["mesada", "repisa_alta", "gabinete_interno"], "invalidMsg": "El material de vidrio va en la mesada, la repisa o el gabinete." },
-    { "id": "probeta", "name": "la probeta", "sprite": "probeta", "material": "vidrio", "count": 2,
-      "valid": ["mesada", "gabinete_interno", "repisa_alta"], "invalidMsg": "Las probetas se guardan con el resto del vidrio, no ahí." },
-    { "id": "balanza", "name": "la balanza", "sprite": "balanza", "material": "metal",
-      "valid": ["mesada"], "invalidMsg": "La balanza necesita una superficie firme: la mesada." },
-    { "id": "piseta", "name": "la piseta", "sprite": "piseta", "material": "plastico",
-      "valid": ["mesada", "gabinete_interno"], "invalidMsg": "La piseta con agua destilada va en la mesada o el gabinete." },
+    { "id": "probeta", "name": "la probeta", "sprite": "probeta", "material": "vidrio",
+      "valid": ["mesada", "gabinete_interno", "repisa_alta"], "invalidMsg": "La probeta se guarda con el resto del vidrio, no ahí." },
     { "id": "gradilla", "name": "la gradilla", "sprite": "gradilla", "material": "plastico",
       "valid": ["mesada"], "invalidMsg": "La gradilla se apoya sobre la mesada.",
       "hosts": { "type": "gradilla", "label": "la gradilla", "w": 36, "h": 36,
         "slots": [ { "ox": -12, "oy": -4 }, { "ox": -4, "oy": -4 }, { "ox": 4, "oy": -4 }, { "ox": 12, "oy": -4 } ] } },
     { "id": "tubo", "name": "el tubo de ensayo", "sprite": "tubo", "material": "vidrio", "count": 4,
       "valid": ["gradilla"], "invalidMsg": "Los tubos de ensayo encajan en la gradilla. Primero coloca la gradilla." },
-    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel",
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El microbio prefiere tu rincón, lejos de los reactivos.",
-      "message": "Este microbio te cuida mientras trabajas." },
-    { "id": "postit", "name": "el post-it", "sprite": "postit", "material": "papel",
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El post-it se ve mejor en tu rincón.",
-      "message": "Eres mi experimento favorito." }
+    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere tu rincón, lejos de los reactivos.",
+      "message": "Sigue en tu mochila, cuidando cada práctica." },
+    { "id": "botella", "name": "la botella de agua", "sprite": "botella", "material": "plastico",
+      "valid": ["escritorio_personal", "gabinete_interno"], "invalidMsg": "La botella va en tu rincón o el casillero." }
   ],
   "ending": {
     "title": "Nota de laboratorio #2",
-    "message": "Conclusión: los mejores experimentos son los que hacemos juntos.",
+    "message": "Las manos temblaban un poco con la primera micropipeta, pero ya sabías que este era tu lugar.",
     "date": "Con todo mi cariño"
   }
 }

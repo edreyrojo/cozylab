@@ -24,6 +24,8 @@ export interface ItemDef {
   stackable?: boolean;
   count?: number;
   hosts?: HostDef;
+  /** Objeto que acompaña a la protagonista y reaparece en otros capítulos. */
+  traveling?: boolean;
   /** Si existe, es un objeto personal: muestra este mensaje al colocarse bien. */
   message?: string;
 }

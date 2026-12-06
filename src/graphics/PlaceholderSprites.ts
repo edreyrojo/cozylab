@@ -58,7 +58,88 @@ const MAPS: Record<string, string[]> = {
     '.pppppppppp.', '..pppppppp..', '.p...pp...p.', '............'],
   postit: [
     '............', '.yyyyyyyyyy.', '.yyyyyyyyyy.', '.ykkkkkkkky.', '.yyyyyyyyyy.', '.ykkkkkkyyy.',
-    '.yyyyyyyyyy.', '.ykkkkkkkky.', '.yyyyyyyyyy.', '.yyyyyyyyyy.', '.yyyyyyyyyy.', '............']
+    '.yyyyyyyyyy.', '.ykkkkkkkky.', '.yyyyyyyyyy.', '.yyyyyyyyyy.', '.yyyyyyyyyy.', '............'],
+  // Nuevos objetos de la historia "De la lupa al microscopio".
+  lupa: [
+    '............', '...kkkk.....', '..kbbbbk....', '.kbbggbbk...', '.kbgwwgbk...',
+    '.kbgwwgbk...', '.kbbggbbk...', '..kbbbbk....', '...kkkk.....', '....kk......',
+    '...kkkk.....', '............'],
+  frasco: [
+    '............', '...kkkkkk...', '...kggggk...', '..kggggggk..', '..kgmggmgk..',
+    '..kggggggk..', '..kgmggggk..', '..kggggggk..', '..kkkkkkkk..', '...kttttk...',
+    '...kkkkkk...', '............'],
+  microscopio_juguete: [
+    '............', '....kk......', '...kppk.....', '...kppk.....', '....kk......',
+    '...kmmk.....', '..kmmmmk....', '..kmmmmk....', '..kkkkkk....', '...kyyk.....',
+    '..kkkkkk....', '............'],
+  libro_animales: [
+    '............', '.kkkkkkkkkk.', '.kmmmmmmmmk.', '.kmwwwwwwmk.', '.kmwyywwwwk.',
+    '.kmwyywwwwk.', '.kmwwwwwwmk.', '.kmwwwwwwmk.', '.kmmmmmmmmk.', '.kkkkkkkkkk.',
+    '............', '............'],
+  audifonos: [
+    '............', '...kkkkkk...', '..k......k..', '.k........k.', '.k........k.',
+    'kk........kk', 'kek......kek', 'kek......kek', 'kk........kk', '.k........k.',
+    '............', '............'],
+  botella: [
+    '............', '....kkk.....', '....kek.....', '...kbbbk....', '...kbwbk....',
+    '...kbbbk....', '...kbbbk....', '...kbwbk....', '...kbbbk....', '...kkkkk....',
+    '............', '............'],
+  sellos: [
+    '............', '...kkkk.....', '..kppppk....', '..kpyypk....', '..kppppk....',
+    '...kkkk.....', '....kk......', '....kk......', '...kkkk.....', '...kkkk.....',
+    '............', '............'],
+  maqueta_adn: [
+    '............', '..m......b..', '...m....b...', '....m..b....', '....mbbm....',
+    '...m....b...', '..m......b..', '..m......b..', '...m....b...', '....mbbm....',
+    '...m....b...', '............'],
+  pipeta_set: [
+    '............', '...kkkkkk...', '..kbbbbbbk..', '..k.k..k.k..', '..k.k..k.k..',
+    '..k.k..k.k..', '..kyk..kpk..', '..k.k..k.k..', '..k.k..k.k..', '..kkkkkkkk..',
+    '............', '............'],
+  puntas: [
+    '............', '..kkkkkkkk..', '..kyyyyyyk..', '..k.k.k.k.k.', '..kyyyyyyk..',
+    '..k.k.k.k.k.', '..kyyyyyyk..', '..kkkkkkkk..', '............', '............',
+    '............', '............'],
+  petri: [
+    '............', '...kkkkkk...', '..kgggggggk.', '.kggwggggggk', '.kgggwgggggk',
+    '.kggggwggggk', '.kggggggwggk', '..kgggggggk.', '...kkkkkk...', '............',
+    '............', '............'],
+  vortex: [
+    '............', '...kkkk.....', '..kbbbbk....', '..kbbbbk....', '..kkkkkk....',
+    '...kwwk.....', '...kwwk.....', '..kkkkkk....', '..kmmmmk....', '..kkkkkk....',
+    '............', '............'],
+  hielera: [
+    '............', '..kkkkkkkk..', '.kbbbbbbbbk.', '.kbbbbbbbbk.', '.kbwbwbwbbk.',
+    '.kbbbbbbbbk.', '.kkkkkkkkkk.', '..kkkkkkkk..', '............', '............',
+    '............', '............'],
+  cronometro: [
+    '............', '...kkkkkk...', '..kbbbbbbk..', '..kbwwwwbk..', '..kbwkkwbk..',
+    '..kbwwwwbk..', '..kbwkkwbk..', '..kbwwwwbk..', '..kbbbbbbk..', '...kkkkkk...',
+    '............', '............'],
+  laptop: [
+    '............', '.kkkkkkkkkk.', '.kbbbbbbbbk.', '.kbwwwwwwbk.', '.kbwbbbbwbk.',
+    '.kbwwwwwwbk.', '.kbbbbbbbbk.', '.kkkkkkkkkk.', '..kkkkkkkk..', '............',
+    '............', '............'],
+  microscopio: [
+    '............', '....kk......', '...kbbk.....', '..kkbbkk....', '..k.bb.k....',
+    '..k.bb.k....', '...kbbk.....', '...kbbk.....', '..kkkkkk....', '.kmmmmmmk...',
+    '.kkkkkkkk...', '............'],
+  incubadora: [
+    '............', '..kkkkkkkk..', '..kmmmmmmk..', '..kmwwwwmk..', '..kmwbbwmk..',
+    '..kmwwwwmk..', '..kmmmmmmk..', '..kkkkkkkk..', '..k.k..k.k..', '..kkkkkkkk..',
+    '............', '............'],
+  tesis: [
+    '............', '..kkkkkkkk..', '..kmmmmmmk..', '..kmyyyyMk..', '..kmwwwwmk..',
+    '..kmwwwwmk..', '..kmwwwwmk..', '..kmmmmmmk..', '..kkkkkkkk..', '............',
+    '............', '............'],
+  placa: [
+    '............', '..kkkkkkkk..', '..kyyyyyyk..', '..kykkkkyk..', '..kykyykyk..',
+    '..kykkkkyk..', '..kyyyyyyk..', '..kkkkkkkk..', '............', '............',
+    '............', '............'],
+  plantita: [
+    '............', '....m.m.....', '...mMm.m....', '..mMmmMm....', '...mMm......',
+    '....k.......', '...kkk......', '..ktttk.....', '..ktttk.....', '...kkk......',
+    '............', '............']
 };
 
 function fromMap(scene: Phaser.Scene, key: string, rows: string[]): void {

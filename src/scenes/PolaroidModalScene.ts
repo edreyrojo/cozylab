@@ -15,17 +15,29 @@ export class PolaroidModalScene extends Phaser.Scene {
     this.input.on('pointerdown', () => audio.unlock());
 
     const parts: Phaser.GameObjects.GameObject[] = [];
-    parts.push(this.add.rectangle(cx + 3, 139, 130, 190, 0x000000, 0.25));
-    parts.push(this.add.rectangle(cx, 136, 130, 190, 0xfffaf0).setStrokeStyle(1, COLORS.ink));
+    parts.push(this.add.rectangle(cx + 3, 139, 130, 198, 0x000000, 0.25));
+    parts.push(this.add.rectangle(cx, 136, 130, 198, 0xfffaf0).setStrokeStyle(1, COLORS.ink));
     parts.push(this.add.rectangle(cx, 89, 112, 92, COLORS.blue).setStrokeStyle(1, COLORS.ink));
     parts.push(this.add.rectangle(cx, 117, 112, 36, COLORS.mint));
-    const stars = L.items.filter(i => i.message);
-    stars.forEach((it, i) => parts.push(this.add.image(cx + (i - (stars.length - 1) / 2) * 34, 102, it.sprite).setScale(3)));
+
+    // Hasta seis recuerdos en una rejilla de 3 columnas dentro de la foto.
+    const stars = L.items.filter(i => i.message).slice(0, 6);
+    const rows = Math.ceil(stars.length / 3);
+    const scale = stars.length > 3 ? 2.5 : 3;
+    stars.forEach((it, i) => {
+      const row = Math.floor(i / 3);
+      const col = i % 3;
+      const rowCols = Math.min(3, stars.length - row * 3);
+      const x = cx + (col - (rowCols - 1) / 2) * 30;
+      const y = rows === 1 ? 102 : 88 + row * 24;
+      parts.push(this.add.image(x, y, it.sprite).setScale(scale));
+    });
+
     parts.push(this.add.text(cx, 147, L.ending.title, textStyle('#4b4453', 10, true)).setOrigin(0.5, 0));
     parts.push(this.add.text(cx, 163, L.ending.message, {
       ...textStyle('#4b4453', 10), wordWrap: { width: 122 }, align: 'center', lineSpacing: 2
     }).setOrigin(0.5, 0));
-    if (L.ending.date) parts.push(this.add.text(cx, 215, L.ending.date, textStyle('#d98aa0', 9)).setOrigin(0.5, 0));
+    if (L.ending.date) parts.push(this.add.text(cx, 222, L.ending.date, textStyle('#d98aa0', 9)).setOrigin(0.5, 0));
     this.tweens.add({ targets: parts, alpha: { from: 0, to: 1 }, duration: 350 });
 
     const btn = (y: number, label: string, fn: () => void) => {
@@ -39,7 +51,9 @@ export class PolaroidModalScene extends Phaser.Scene {
       btn(252, 'Siguiente nivel', () => { this.scene.start('Level', { levelId: next.id }); });
       this.input.keyboard?.on('keydown-ENTER', () => this.scene.start('Level', { levelId: next.id }));
     } else {
-      this.add.text(cx, 252, 'Más niveles, próximamente', textStyle('#f6efdc', 9)).setOrigin(0.5);
+      const label = L.id === LEVELS.length ? 'Fin del recorrido' : 'Más niveles, próximamente';
+      this.add.rectangle(cx, 252, 124, 20, COLORS.panel).setStrokeStyle(1, COLORS.ink);
+      this.add.text(cx, 252, label, textStyle('#4b4453', 9)).setOrigin(0.5);
     }
     btn(278, 'Menú', goMenu);
     this.input.keyboard?.on('keydown-ESC', goMenu);

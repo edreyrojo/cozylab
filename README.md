@@ -4,11 +4,31 @@ Juego relajante de ordenar un laboratorio, inspirado en *Unpacking*. Hecho con
 **Vite + TypeScript + Phaser 3**, pixel art y formato vertical para celular
 (también jugable en PC).
 
-- 2 niveles jugables: **Tu primer casillero** y **Mesada de Química**.
-- Los niveles 3 y 4 están preparados en `src/data/levels/` como "Próximamente".
+- 5 capítulos jugables: de la niñez a su propio laboratorio.
+- Objetos que viajan entre capítulos (el peluche, el cuaderno, la taza, la foto…).
 - Progreso y posiciones guardados en `localStorage`.
 - Sonido generado con Web Audio (sin archivos de audio) y vibración en celular.
 - PWA instalable y con soporte offline.
+
+## Historia: de la lupa al microscopio
+
+1. **El rincón de los descubrimientos** (niñez): una lupa, frascos con tesoros y
+   un microscopio de juguete. *“Todo empezó haciendo preguntas pequeñas sobre el
+   mundo grande.”*
+2. **Primer laboratorio** (universidad): bata, casillero, mesada compartida y la
+   primera micropipeta. *“Las manos temblaban un poco… pero ya sabías que este
+   era tu lugar.”*
+3. **El salón de ciencias** (docencia): gises, maquetas, libretas de alumnos y
+   una taza de café. *“Enseñar también es sembrar curiosidad en alguien más.”*
+4. **La mesada de maestría** (investigación): micropipetas, cajas de Petri,
+   laptop, tesis y una foto polaroid. *“Entre protocolos, desvelos y resultados
+   que al fin salen…”*
+5. **Tu propio laboratorio** (futuro): microscopio binocular, incubadora, tesis
+   empastada y todos los recuerdos que la trajeron hasta aquí. *“Siempre
+   admirándote.”*
+
+Los objetos con `"traveling": true` reaparecen en varios capítulos con mensajes
+que conectan una etapa con la siguiente. La historia se cuenta sola.
 
 ## Requisitos
 
@@ -75,6 +95,8 @@ si giras el teléfono, aparece un aviso para volver a vertical.
 - Toca un objeto colocado para girarlo (o cambiar su variante).
 - Algunas puertas se abren tocándolas.
 - Los objetos en rojo están mal colocados: muévelos a otra zona.
+- Fíjate en los objetos que viajan: el peluche, el cuaderno, la lupa, la taza y
+  la foto cuentan la historia entre capítulos.
 - En PC: `Esc` vuelve al menú y `R` dos veces reinicia el nivel.
 
 ## Editar contenido
@@ -91,7 +113,8 @@ La estructura está tipada en `src/types/level.ts`.
   contiene.
 - `items`: definición de cada objeto. `valid` son los tipos de zona aceptados;
   `invalidMsg` es el mensaje cuando no encaja. `count` permite varias copias;
-  `message` muestra una nota cariñosa al colocarlo bien.
+  `message` muestra una nota cariñosa al colocarlo bien y `traveling` marca los
+  recuerdos que reaparecen en otros capítulos.
 - `hosts`: para objetos que ofrecen huecos, como la gradilla con los tubos.
 - `ending`: la nota de la polaroid final.
 
