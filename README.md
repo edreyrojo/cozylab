@@ -107,17 +107,17 @@ Cada nivel vive en `src/data/levels/levelN.json` y se carga automáticamente.
 La estructura está tipada en `src/types/level.ts`.
 
 - `zones`: superficies donde se puede soltar algo (`mesada`, `repisa_alta`,
-  `gabinete_interno`, `gradilla`, `escritorio_personal`, `tablero`, `piso`). Una
-  zona con `"door": true` empieza cerrada y se abre tocándola. `tablero` es el
-  corcho del cuarto infantil.
+  `gabinete_interno`, `gradilla`, `escritorio_personal`, `tablero`, `pizarron`,
+  `piso`). Una zona con `"door": true` empieza cerrada y se abre tocándola.
+  `tablero` es el corcho del cuarto infantil y `pizarron` la repisa del pizarrón.
 - `boxStyle`: `carton` (niñez/aula) o `plastico` (niveles 4–5) para cambiar el
   aspecto de las cajas de la bandeja.
 - `boxes`: cajas de la bandeja. Cada caja lista los `id` de los objetos que
   contiene.
 - `items`: definición de cada objeto. `valid` son los tipos de zona aceptados;
   `invalidMsg` es el mensaje cuando no encaja. `count` permite varias copias;
-  `message` muestra una nota cariñosa al colocarlo bien y `traveling` marca los
-  recuerdos que reaparecen en otros capítulos.
+  `stackable` las apila, `message` muestra una nota cariñosa al colocarlo bien y
+  `traveling` marca los recuerdos que reaparecen en otros capítulos.
 - `hosts`: para objetos que ofrecen huecos, como la gradilla con los tubos.
 - `ending`: la nota de la polaroid final.
 
@@ -141,7 +141,7 @@ Ahora mismo el juego usa placeholders pixel art generados en
 
 Si falta un PNG, se usa el placeholder de esa clave automáticamente.
 
-### Sets visuales de los Niveles 1 y 2
+### Sets visuales de los Niveles 1, 2 y 3
 
 El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
@@ -153,10 +153,16 @@ linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
 casillero alto con balda, gancho y puerta. Añade `piseta`, `mochila` y el termo
 de agua, además de la gradilla y los tubos.
 
+El Nivel 3 usa el set del salón: pizarrón verde con esquema de célula, ventana
+escolar, escritorio de profesora con dos cajones, librero didáctico de tres
+niveles y repisa del pizarrón. Añade `pila_cuadernos`, `caja_plumones`,
+`borrador_pizarron`, `maqueta_celula` y `folder_planeacion`. La repisa del
+pizarrón es un tipo de zona propio (`pizarron`).
+
 Los niveles 4–5 usan contenedores plásticos. El HUD pasó a iconos de 16×16
 (`hud_menu`, `hud_reset`, `hud_sound_on`, `hud_sound_off`).
 
-Los niveles 3–5 conservan por ahora sus sets; la idea es aplicar el mismo
+Los niveles 4–5 conservan por ahora sus sets; la idea es aplicar el mismo
 pipeline de escenografía nueva capítulo por capítulo.
 
 ### Textos y notas

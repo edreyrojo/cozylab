@@ -163,6 +163,27 @@ const MAPS: Record<string, string[]> = {
   mochila: [
     '............', '...kkkkkk...', '..kbbbbbbk..', '.kb......bk.', '.kbbbbbbbbk.',
     '.kbbwwwwbbk.', '.kbbwwwwbbk.', '.kbbbbbbbbk.', '.kbbbbbbbbk.', '..kkkkkkkk..',
+    '............', '............'],
+  // Nivel 3: salón de ciencias.
+  pila_cuadernos: [
+    '............', '..kkkkkkkk..', '..kmmmmmmk..', '..kkkkkkkk..', '..kbbbbbbk..',
+    '..kkkkkkkk..', '..kyyyyyyk..', '..kkkkkkkk..', '............', '............',
+    '............', '............'],
+  caja_plumones: [
+    '............', '.kkkkkkkkkk.', '.kwwwwwwwwk.', '.kwrbbgywwk.', '.kwrbbgywwk.',
+    '.kwrbbgywwk.', '.kwwwwwwwwk.', '.kkkkkkkkkk.', '............', '............',
+    '............', '............'],
+  borrador_pizarron: [
+    '............', '............', '..kkkkkkkk..', '..kttttttk..', '..ktEEEEtk..',
+    '..kttttttk..', '..kkkkkkkk..', '............', '............', '............',
+    '............', '............'],
+  maqueta_celula: [
+    '............', '...kkkkkk...', '..kmmmmmmk..', '.kmmmyymmmk.', '.kmmyyyymmk.',
+    '.kmmmyymmmk.', '.kmmymmymmk.', '..kmmmmmmk..', '...kkkkkk...', '............',
+    '............', '............'],
+  folder_planeacion: [
+    '............', '.kkkkkkkkkk.', '.kbbbbbbbbk.', '.kbwwwwwwbk.', '.kbwkkkkwbk.',
+    '.kbwwwwwwbk.', '.kbbbbbbbbk.', '.kkkkkkkkkk.', '............', '............',
     '............', '............']
 };
 

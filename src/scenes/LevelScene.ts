@@ -15,6 +15,7 @@ const ZSTYLE: Record<ZoneType, { fill: number; line: number }> = {
   gradilla: { fill: 0xffffff, line: 0xffffff },
   escritorio_personal: { fill: 0xf9dfe5, line: 0xd98aa0 },
   tablero: { fill: 0xd9a066, line: 0x7d5133 },
+  pizarron: { fill: 0x7d5133, line: 0xb5835a },
   piso: { fill: 0xdccfb4, line: 0xa89873 }
 };
 
@@ -164,6 +165,7 @@ export class LevelScene extends Phaser.Scene {
       case 'gabinete_interno': this.drawCabinet(z); break;
       case 'escritorio_personal': this.drawDesk(z); break;
       case 'tablero': this.drawCorkBoard(z); break;
+      case 'pizarron': this.drawChalkTray(z); break;
       case 'piso': this.drawFloor(z); break;
       case 'mesada': this.drawBench(z); break;
       default: break;
@@ -180,6 +182,7 @@ export class LevelScene extends Phaser.Scene {
   /** Detalles decorativos que hacen que el cuarto se sienta habitado. */
   private drawAmbience(): void {
     if (this.level.id === 2) { this.drawTileWall(); return; }
+    if (this.level.id === 3) { this.drawClassroomDecor(); return; }
     const g = this.add.graphics().setDepth(0);
     // Papel tapiz de puntitos.
     g.fillStyle(0xe8dcc6, 0.5);
@@ -213,6 +216,43 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     g.fillStyle(COLORS.mintD, 0.3).fillRect(0, 20, GAME_W, 3);
+  }
+
+  /** Pizarrón verde con esquema de célula y ventana escolar. */
+  private drawClassroomDecor(): void {
+    const g = this.add.graphics().setDepth(0.6);
+    // Pizarrón.
+    const bx = 4, by = 24, bw = 120, bh = 50;
+    g.fillStyle(INK, 0.1).fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+    g.fillStyle(0x7d5133, 1).fillRect(bx, by, bw, bh);
+    g.fillStyle(0xb5835a, 1).fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+    g.fillStyle(0x4f7a5a, 1).fillRect(bx + 4, by + 4, bw - 8, bh - 8);
+    g.fillStyle(0x3f6a4a, 0.45).fillRect(bx + 4, by + 4, bw - 8, 3);
+    g.lineStyle(1, 0xf7f3e9, 0.8);
+    g.strokeCircle(bx + 60, by + 25, 18);
+    g.fillStyle(0xf7f3e9, 0.8).fillCircle(bx + 60, by + 25, 6);
+    g.lineStyle(1, 0xf7f3e9, 0.65);
+    g.strokeCircle(bx + 49, by + 18, 3);
+    g.strokeCircle(bx + 72, by + 17, 2);
+    g.strokeCircle(bx + 73, by + 32, 3);
+    g.strokeCircle(bx + 48, by + 33, 2);
+    g.beginPath(); g.moveTo(bx + 42, by + 40); g.lineTo(bx + 50, by + 36); g.strokePath();
+    g.fillStyle(0xf7f3e9, 0.18).fillRect(bx + 8, by + 9, 18, 3);
+    g.fillStyle(0xf7f3e9, 0.12).fillRect(bx + 84, by + 36, 26, 2);
+
+    // Ventana escolar.
+    const wx = 128, wy = 24, ww = 44, wh = 46;
+    g.fillStyle(INK, 0.1).fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+    g.fillStyle(0xbee9e8, 1).fillRect(wx, wy, ww, wh);
+    g.fillStyle(0xd9f2f2, 0.8).fillRect(wx + 3, wy + 3, ww - 6, 14);
+    g.fillStyle(0xf4d35e, 0.9).fillCircle(wx + 32, wy + 12, 4);
+    g.fillStyle(0xffffff, 0.8).fillRect(wx + 8, wy + 14, 9, 2);
+    g.lineStyle(3, 0xf7f3e9, 1); g.strokeRect(wx, wy, ww, wh);
+    g.lineStyle(1, 0xb5835a, 1); g.strokeRect(wx + 1, wy + 1, ww - 2, wh - 2);
+    g.fillStyle(0xf7f3e9, 1).fillRect(wx + Math.floor(ww / 2) - 1, wy, 2, wh);
+    g.fillRect(wx, wy + Math.floor(wh / 2) - 1, ww, 2);
+    g.fillStyle(0x7d5133, 1).fillRect(wx - 3, wy + wh, ww + 6, 3);
+    g.fillStyle(0xdfb48c, 1).fillRect(wx - 3, wy + wh, ww + 6, 1);
   }
 
   /** Ventana soleada del cuarto infantil, a la derecha del escritorio. */
@@ -271,6 +311,85 @@ export class LevelScene extends Phaser.Scene {
       const px = z.x + 9 + i * 9, py = z.y + 7 + (i % 2) * 4;
       g.fillStyle(0xffffff, 1).fillRect(px, py, 2, 2);
       g.fillStyle(pins[i], 1).fillRect(px + 1, py + 1, 1, 1);
+    }
+  }
+
+  /** Repisa del pizarrón: madera cálida, polvo de gis y borde frontal. */
+  private drawChalkTray(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const backY = z.y + z.h - 16;
+    const frontY = z.y + z.h - 8;
+    const inset = 4;
+
+    g.fillStyle(0x7d5133, 0.18).fillRect(z.x + 2, z.y + z.h - 3, z.w - 4, 4);
+    g.fillStyle(0xdfb48c, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, backY);
+    g.lineTo(z.x + z.w - inset, backY);
+    g.lineTo(z.x + z.w, frontY);
+    g.lineTo(z.x, frontY);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0xb5835a, 0.7);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const yy = backY + (frontY - backY) * t;
+      const pad = inset * (1 - t) + 6;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x7d5133, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x, frontY); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, backY); g.lineTo(z.x + z.w, frontY); g.strokePath();
+    g.fillStyle(0x7d5133, 1).fillTriangle(z.x, backY, z.x + inset, backY, z.x, frontY);
+    g.fillStyle(0x7d5133, 1).fillTriangle(z.x + z.w, backY, z.x + z.w - inset, backY, z.x + z.w, frontY);
+
+    g.fillStyle(0xb5835a, 1).fillRect(z.x, frontY, z.w, z.y + z.h - frontY);
+    g.fillStyle(0xdfb48c, 0.7).fillRect(z.x, frontY, z.w, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+    g.fillStyle(0xe8f0e8, 0.5).fillRect(z.x + 5, frontY + 2, z.w - 10, 1);
+
+    // Tizas y polvo de gis sobre la repisa.
+    g.fillStyle(0xf7f3e9, 1).fillRect(z.x + 8, frontY - 2, 7, 2);
+    g.fillStyle(0xf2a6b3, 1).fillRect(z.x + 17, frontY - 2, 6, 2);
+    g.fillStyle(0xf4d35e, 1).fillRect(z.x + 25, frontY - 2, 5, 2);
+    g.fillStyle(0xffffff, 0.25).fillRect(z.x + 48, frontY + 3, 26, 1);
+  }
+
+  /** Librero didáctico del salón: madera cálida y tres niveles. */
+  private drawClassShelf(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const backY = z.y + z.h - 16;
+    const frontY = z.y + z.h - 8;
+    const inset = 4;
+
+    g.fillStyle(0xc99a6b, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y, 3, z.h);
+    g.fillRect(z.x + z.w - 3, z.y, 3, z.h);
+    g.fillStyle(0xb5835a, 0.5).fillRect(z.x + 3, z.y, 1, z.h - 8);
+    g.fillStyle(0xffffff, 0.18).fillRect(z.x + 4, z.y + 3, 1, z.h - 14);
+
+    g.fillStyle(0xdfb48c, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, backY);
+    g.lineTo(z.x + z.w - inset, backY);
+    g.lineTo(z.x + z.w, frontY);
+    g.lineTo(z.x, frontY);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0x7d5133, 0.85);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x, frontY); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, backY); g.lineTo(z.x + z.w, frontY); g.strokePath();
+    g.fillStyle(0x7d5133, 1).fillTriangle(z.x, backY, z.x + inset, backY, z.x, frontY);
+    g.fillStyle(0x7d5133, 1).fillTriangle(z.x + z.w, backY, z.x + z.w - inset, backY, z.x + z.w, frontY);
+
+    g.fillStyle(0xb5835a, 1).fillRect(z.x, frontY, z.w, z.y + z.h - frontY);
+    g.fillStyle(0xdfb48c, 0.7).fillRect(z.x, frontY, z.w, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+    g.fillStyle(0x7d5133, 0.08).fillRect(z.x + 2, backY + 1, z.w - 4, 4);
+
+    if (z.id === 'estante3') {
+      const fy = this.floorY();
+      g.fillStyle(0x7d5133, 1).fillRect(z.x + 2, z.y + z.h, z.w - 4, fy - (z.y + z.h));
+      g.fillStyle(0x5f3e2a, 1).fillRect(z.x + 2, z.y + z.h, z.w - 4, 1);
+      g.fillStyle(0xdfb48c, 0.35).fillRect(z.x + 5, z.y + z.h + 1, 2, Math.max(1, fy - z.y - z.h - 2));
     }
   }
 
@@ -362,6 +481,7 @@ export class LevelScene extends Phaser.Scene {
   private drawShelf(z: ZoneDef): void {
     if (this.level.id === 1) { this.drawChildShelf(z); return; }
     if (this.level.id === 2) { this.drawLabShelf(z); return; }
+    if (this.level.id === 3) { this.drawClassShelf(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     // Fondo panelado de la pared.
     g.fillStyle(0xf3e2c8, 0.96).fillRect(z.x, z.y, z.w, z.h);
@@ -550,6 +670,62 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  /** Escritorio de profesora: madera cálida, dos cajones y patas al piso. */
+  private drawTeacherDesk(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const fy = this.floorY();
+    const inset = 6;
+    const topBottom = z.y + z.h;
+    const frontH = 16;
+    const frontBottom = topBottom + frontH;
+
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(0xdfb48c, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, z.y);
+    g.lineTo(z.x + z.w - inset, z.y);
+    g.lineTo(z.x + z.w, topBottom);
+    g.lineTo(z.x, topBottom);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0xb5835a, 0.45);
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      const yy = z.y + z.h * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x7d5133, 0.85);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x + z.w - inset, z.y); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x, topBottom); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, z.y); g.lineTo(z.x + z.w, topBottom); g.strokePath();
+
+    g.fillStyle(0xb5835a, 1).fillRect(z.x, topBottom, z.w, frontH);
+    g.fillStyle(0xdfb48c, 1).fillRect(z.x, topBottom, z.w, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, frontBottom - 1, z.w, 1);
+    const dw = 34, dh = frontH - 6, dy = topBottom + 3;
+    [z.x + 12, z.x + z.w - 12 - dw].forEach(dx => {
+      g.fillStyle(0xc99a6b, 1).fillRect(dx, dy, dw, dh);
+      g.fillStyle(0xdfb48c, 1).fillRect(dx, dy, dw, 1);
+      g.fillStyle(0x7d5133, 0.7).fillRect(dx, dy + dh - 1, dw, 1);
+      g.fillStyle(0x7d5133, 1).fillRect(dx + Math.floor(dw / 2) - 4, dy + Math.floor(dh / 2), 8, 1);
+    });
+
+    const legW = 7;
+    if (fy > frontBottom) {
+      g.fillStyle(0x7d5133, 0.3).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, fy - frontBottom);
+      const leg = (x: number) => {
+        g.fillStyle(0x9b6b45, 1).fillRect(x, frontBottom, legW, fy - frontBottom);
+        g.fillStyle(0xdfb48c, 0.5).fillRect(x, frontBottom, 1, fy - frontBottom);
+        g.fillStyle(0x7d5133, 0.85).fillRect(x + legW - 1, frontBottom, 1, fy - frontBottom);
+      };
+      leg(z.x + 4);
+      leg(z.x + z.w - legW - 4);
+      g.fillStyle(0xb5835a, 1).fillRect(z.x + legW + 5, fy - 3, z.w - 2 * legW - 10, 3);
+      g.fillStyle(0x7d5133, 1).fillRect(z.x + legW + 5, fy - 1, z.w - 2 * legW - 10, 1);
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.85, 4, 0x2e2a36, 0.18).setDepth(1.25);
+    }
+  }
+
   /** Escritorio infantil: madera clara, cajón lateral y patas al piso. */
   private drawChildDesk(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
@@ -610,6 +786,7 @@ export class LevelScene extends Phaser.Scene {
   /** Escritorio 3/4: tablero escorzado, frente grueso, cajón y patas al piso. */
   private drawDesk(z: ZoneDef): void {
     if (this.level.id === 1) { this.drawChildDesk(z); return; }
+    if (this.level.id === 3) { this.drawTeacherDesk(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     const fy = this.floorY();
     const inset = 4;
@@ -704,9 +881,11 @@ export class LevelScene extends Phaser.Scene {
     const g = this.add.graphics().setDepth(1.2);
     const child = this.level.id === 1;
     const lab = this.level.id === 2;
-    const a = child ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.a;
-    const b = child ? 0xd2a577 : lab ? 0xc3ced4 : FLOOR.b;
-    const seam = child ? 0x9b6b45 : lab ? 0x9aaab3 : FLOOR.seam;
+    const classRoom = this.level.id === 3;
+    const warm = child || classRoom;
+    const a = warm ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.a;
+    const b = warm ? 0xd2a577 : lab ? 0xc3ced4 : FLOOR.b;
+    const seam = warm ? 0x9b6b45 : lab ? 0x9aaab3 : FLOOR.seam;
     const floorTop = z.y + 5;
     const rows = Math.ceil((z.h - 5) / 6);
     for (let row = 0; row < rows; row++) {
@@ -729,12 +908,12 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(FLOOR.baseLight, 0.35).fillRect(z.x, z.y + z.h - 1, z.w, 1);
 
     // Zócalo y sombra marcada pared-suelo.
-    g.fillStyle(child ? 0x7d5133 : lab ? 0x8fa1ad : FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
-    g.fillStyle(child ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
-    g.fillStyle(child ? 0x7d5133 : lab ? 0x6f8a9a : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
+    g.fillStyle(warm ? 0x7d5133 : lab ? 0x8fa1ad : FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
+    g.fillStyle(warm ? 0xdfb48c : lab ? 0xd3dce0 : FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
+    g.fillStyle(warm ? 0x7d5133 : lab ? 0x6f8a9a : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
     g.fillStyle(INK, 0.16).fillRect(z.x, z.y + 5, z.w, 4);
 
-    if (z.h >= 20 && !lab) {
+    if (z.h >= 20 && !lab && !classRoom) {
       const rw = Math.min(78, z.w * 0.52), rh = Math.min(15, z.h - 10);
       const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 3;
       const topY2 = cy - rh / 2, botY2 = cy + rh / 2;
