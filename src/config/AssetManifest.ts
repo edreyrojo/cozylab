@@ -1,10 +1,10 @@
 /**
  * Lista central de sprites del juego.
- * Para usar tus PNG de Aseprite: ponlos en public/assets/sprites/<clave>.png
- * (mismo nombre que la clave) y cambia USE_REAL_SPRITES a true.
- * Si falta algún PNG, se usa automáticamente el placeholder de esa clave.
+ * Los PNG viven en public/assets/sprites/<clave>.png y se generan con
+ * `npm run sprites`. Para usar tu arte de Aseprite, reemplaza el PNG y listo.
+ * Si falta alguno, se usa automáticamente el placeholder procedural.
  */
-export const USE_REAL_SPRITES = false;
+export const USE_REAL_SPRITES = true;
 
 export const ASSET_KEYS: string[] = [
   // Cajas

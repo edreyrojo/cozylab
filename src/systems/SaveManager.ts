@@ -39,4 +39,5 @@ export class SaveManager {
   }
   static saveLevel(id: number, s: LevelSave): void { this.d.levels[String(id)] = s; this.flush(); }
   static resetLevel(id: number): void { delete this.d.levels[String(id)]; this.flush(); }
+  static resetAll(): void { this.cache = fresh(); this.flush(); }
 }

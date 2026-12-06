@@ -17,7 +17,11 @@ export class MenuScene extends Phaser.Scene {
 
     this.add.text(GAME_W / 2, 18, 'COZY LAB', textStyle('#4b4453', 22, true)).setOrigin(0.5);
     this.add.text(GAME_W / 2, 41, 'Unpacking', textStyle('#4b4453', 14)).setOrigin(0.5);
-    this.add.image(GAME_W / 2, 70, 'erlenmeyer').setScale(3);
+    this.add.image(GAME_W / 2, 66, 'erlenmeyer').setScale(3);
+    const total = LEVELS.filter(l => l.ready).length;
+    const doneCount = LEVELS.filter(l => SaveManager.isCompleted(l.id)).length;
+    const allDone = total > 0 && doneCount === total;
+    this.add.text(GAME_W / 2, 94, allDone ? `¡${doneCount} / ${total} capítulos completados!` : `${doneCount} / ${total} capítulos completados`, textStyle(allDone ? '#b5835a' : '#5c5566', 9)).setOrigin(0.5);
     this.input.on('pointerdown', () => audio.unlock());
 
     const help = this.add.text(GAME_W - 7, 7, '?', {
@@ -41,6 +45,13 @@ export class MenuScene extends Phaser.Scene {
         : progress ? 'En curso · toca para seguir'
         : lv.subtitle;
       this.add.text(GAME_W / 2, y + 8, sub, textStyle(done ? '#3f7f68' : '#5c5566', 10)).setOrigin(0.5);
+      if (done) {
+        // Palomita de capítulo completado, dibujada en píxeles.
+        const chk = this.add.graphics();
+        chk.lineStyle(2, 0x3f7f68, 1);
+        const sx = GAME_W / 2 + 74;
+        chk.beginPath(); chk.moveTo(sx - 5, y); chk.lineTo(sx - 1, y + 4); chk.lineTo(sx + 5, y - 5); chk.strokePath();
+      }
       if (open) {
         r.setInteractive({ useHandCursor: true });
         r.on('pointerdown', () => { audio.unlock(); audio.carton(); this.scene.start('Level', { levelId: lv.id }); });
@@ -73,11 +84,41 @@ export class MenuScene extends Phaser.Scene {
     const close = this.add.text(GAME_W / 2, 210, '¡A ordenar!', {
       ...textStyle('#4b4453', 11, true), backgroundColor: '#a8dcc6', padding: { x: 10, y: 5 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    // Borrar el progreso pide un segundo toque para evitar accidentes.
     let closed = false;
-    const closeHelp = () => { if (closed) return; closed = true; c.destroy(); };
+    let armed = false;
+    let disarm: Phaser.Time.TimerEvent | undefined;
+    const reset = this.add.text(GAME_W / 2, 186, 'Borrar progreso', {
+      ...textStyle('#b96f55', 9), padding: { x: 8, y: 4 }
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    reset.on('pointerdown', () => {
+      audio.unlock();
+      if (!armed) {
+        armed = true;
+        reset.setText('¿Seguro? Toca otra vez').setColor('#d85c5c');
+        disarm = this.time.delayedCall(3000, () => {
+          armed = false;
+          if (!closed) reset.setText('Borrar progreso').setColor('#b96f55');
+        });
+        return;
+      }
+      disarm?.remove();
+      SaveManager.resetAll();
+      audio.muted = false;
+      audio.carton();
+      this.scene.restart();
+    });
+
+    const closeHelp = () => {
+      if (closed) return;
+      closed = true;
+      disarm?.remove();
+      c.destroy();
+    };
     close.on('pointerdown', () => { audio.unlock(); audio.place('papel'); closeHelp(); });
     block.on('pointerdown', closeHelp);
     this.input.keyboard?.once('keydown-ESC', closeHelp);
-    c.add([block, panel, title, body, close]);
+    c.add([block, panel, title, body, reset, close]);
   }
 }

@@ -55,6 +55,7 @@ Otros comandos:
 npm run build      # comprueba tipos y genera dist/
 npm run preview    # sirve dist/ para probar la build
 npm run typecheck  # solo TypeScript
+npm run sprites    # regenera los PNG base de public/assets/sprites/
 ```
 
 ## Desplegar en GitHub + Vercel
@@ -98,6 +99,8 @@ si giras el teléfono, aparece un aviso para volver a vertical.
 - Fíjate en los objetos que viajan: el peluche, el cuaderno, la lupa, la taza y
   la foto cuentan la historia entre capítulos.
 - En PC: `Esc` vuelve al menú y `R` dos veces reinicia el nivel.
+- En el menú, el botón `?` explica los controles y permite borrar todo el
+  progreso (pide un segundo toque para confirmar).
 
 ## Editar contenido
 
@@ -130,17 +133,27 @@ aparezca en varias cajas.
 
 ### Sprites
 
-Ahora mismo el juego usa placeholders pixel art generados en
-`src/graphics/PlaceholderSprites.ts`. Para usar tus PNG:
+El juego carga PNG desde `public/assets/sprites/<clave>.png`. Los PNG base se
+generan desde los mapas de píxeles de `src/graphics/spriteMaps.json` y el script
+de cajas e iconos del HUD:
 
-1. Exporta cada sprite en Aseprite a **1x** (sin escalar), idealmente 12x12 a
-   16x16, con fondo transparente.
-2. Guárdalo como `public/assets/sprites/<clave>.png` (misma clave que
-   `ASSET_KEYS`).
-3. Añade la clave en `src/config/AssetManifest.ts` si es nueva.
-4. Pon `USE_REAL_SPRITES = true`.
+```bash
+npm run sprites
+```
 
-Si falta un PNG, se usa el placeholder de esa clave automáticamente.
+Eso exporta todos los sprites a 1x (sin escalar). Para usar tu arte de Aseprite:
+
+1. Exporta cada sprite a **1x**, idealmente 12x12 a 16x16, con fondo
+   transparente.
+2. Reemplaza el PNG conservando la misma clave.
+3. Si añades una clave nueva, agrégala a `ASSET_KEYS` en
+   `src/config/AssetManifest.ts` y a `spriteMaps.json` (o deja que el
+   placeholder procedural la genere).
+4. `USE_REAL_SPRITES` ya está activo; no hay que tocar código.
+
+Si falta un PNG, `PlaceholderSprites.ts` genera la textura de respaldo en
+runtime. `scripts/export-sprites.mjs` también dibuja las cajas de cartón y
+plástico y los iconos de 16×16 del HUD.
 
 ### Sets visuales de los Niveles 1 a 5
 
@@ -183,12 +196,14 @@ La fuente pixel es **VT323** (`public/fonts/VT323-Regular.ttf`, licencia OFL).
 src/
   config/       tamaño del juego, paleta, estilos de texto, sprites
   data/levels/  niveles JSON (se cargan solos)
-  graphics/     generador de sprites placeholder
+  graphics/     mapas de sprites y respaldo procedural
   scenes/       Boot, Menú, Nivel, Polaroid final
   systems/      arrastre, validación de zonas, guardado, audio
   types/        tipos de los niveles
+scripts/
+  export-sprites.mjs  genera los PNG base (npm run sprites)
 public/
-  assets/sprites/  PNG opcionales
+  assets/sprites/  PNG del juego (reemplazables por tu arte)
   fonts/           VT323 + licencia
   icons/           iconos PWA
 ```

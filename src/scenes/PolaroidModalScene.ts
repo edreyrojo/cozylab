@@ -51,9 +51,14 @@ export class PolaroidModalScene extends Phaser.Scene {
       btn(252, 'Siguiente nivel', () => { this.scene.start('Level', { levelId: next.id }); });
       this.input.keyboard?.on('keydown-ENTER', () => this.scene.start('Level', { levelId: next.id }));
     } else {
-      const label = L.id === LEVELS.length ? 'Fin del recorrido' : 'Más niveles, próximamente';
-      this.add.rectangle(cx, 252, 124, 20, COLORS.panel).setStrokeStyle(1, COLORS.ink);
-      this.add.text(cx, 252, label, textStyle('#4b4453', 9)).setOrigin(0.5);
+      const final = L.id === LEVELS.length;
+      const label = final ? `${LEVELS.length} / ${LEVELS.length} · Fin del recorrido` : 'Más niveles, próximamente';
+      if (final) {
+        const cheer = this.add.text(cx, 20, '¡Lo lograste!', textStyle('#fff8e7', 16, true)).setOrigin(0.5);
+        this.tweens.add({ targets: cheer, alpha: { from: 0, to: 1 }, y: 24, duration: 450 });
+      }
+      this.add.rectangle(cx, 252, 132, 20, final ? 0xf5e3a3 : COLORS.panel).setStrokeStyle(1, COLORS.ink);
+      this.add.text(cx, 252, label, textStyle(final ? '#7d5133' : '#4b4453', 9, final)).setOrigin(0.5);
     }
     btn(278, 'Menú', goMenu);
     this.input.keyboard?.on('keydown-ESC', goMenu);
