@@ -184,6 +184,10 @@ const MAPS: Record<string, string[]> = {
   folder_planeacion: [
     '............', '.kkkkkkkkkk.', '.kbbbbbbbbk.', '.kbwwwwwwbk.', '.kbwkkkkwbk.',
     '.kbwwwwwwbk.', '.kbbbbbbbbk.', '.kkkkkkkkkk.', '............', '............',
+    '............', '............'],
+  minicentrifuga: [
+    '............', '...kkkkkk...', '..kbbbbbbk..', '..kbwwwwbk..', '..kbwyywbk..',
+    '..kbwwwwbk..', '..kbbbbbbk..', '..kkkkkkkk..', '..kEkkkkEk..', '...kkkkkk...',
     '............', '............']
 };
 

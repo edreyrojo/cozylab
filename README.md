@@ -141,7 +141,7 @@ Ahora mismo el juego usa placeholders pixel art generados en
 
 Si falta un PNG, se usa el placeholder de esa clave automáticamente.
 
-### Sets visuales de los Niveles 1, 2 y 3
+### Sets visuales de los Niveles 1, 2, 3 y 4
 
 El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
@@ -159,11 +159,16 @@ niveles y repisa del pizarrón. Añade `pila_cuadernos`, `caja_plumones`,
 `borrador_pizarron`, `maqueta_celula` y `folder_planeacion`. La repisa del
 pizarrón es un tipo de zona propio (`pizarron`).
 
-Los niveles 4–5 usan contenedores plásticos. El HUD pasó a iconos de 16×16
-(`hud_menu`, `hud_reset`, `hud_sound_on`, `hud_sound_off`).
+El Nivel 4 usa el set de maestría: pared moderna blanca/gris azulado, mesada
+experimental con zona delimitada de bioseguridad, repisa metálica de reactivos,
+área limpia y escritorio de tesis. Añade el tablero personal para la foto y los
+post-its y la `minicentrifuga`. Las cajas son contenedores plásticos.
 
-Los niveles 4–5 conservan por ahora sus sets; la idea es aplicar el mismo
-pipeline de escenografía nueva capítulo por capítulo.
+El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
+`hud_sound_off`).
+
+El Nivel 5 conserva por ahora su set; la idea es aplicarle el mismo pipeline de
+escenografía nueva.
 
 ### Textos y notas
 

@@ -19,7 +19,7 @@ export const ASSET_KEYS: string[] = [
   'cronometro', 'laptop', 'microscopio', 'incubadora', 'tesis', 'placa', 'plantita',
   // Nivel 1: rincón de la infancia
   'frasco_hojas', 'frasco_piedras', 'vaso_crayones', 'dibujo_celula', 'lampara_noche', 'mochila',
-  'pila_cuadernos', 'caja_plumones', 'borrador_pizarron', 'maqueta_celula', 'folder_planeacion',
+  'pila_cuadernos', 'caja_plumones', 'borrador_pizarron', 'maqueta_celula', 'folder_planeacion', 'minicentrifuga',
   // UI global y cajas de laboratorio
   'caja_plastico_cerrada', 'caja_plastico_abierta',
   'hud_menu', 'hud_reset', 'hud_sound_on', 'hud_sound_off'
