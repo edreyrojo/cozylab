@@ -17,17 +17,23 @@ const ZSTYLE: Record<ZoneType, { fill: number; line: number }> = {
   piso: { fill: 0xdccfb4, line: 0xa89873 }
 };
 
+// Paleta de muebles: 3-4 tonos por material para dar volumen sin salir del pastel.
+const WOOD = { base: 0xd2a577, light: 0xebc79d, mid: 0xb5805a, dark: 0x9b6b45, deep: 0x6b4a33, grain: 0xb5805a };
+const METAL = { base: 0x8fb8d4, light: 0xb7d9ec, mid: 0x9cc7e8, dark: 0x4b6f8f, deep: 0x35505f, panel: 0x6f8fa5, back: 0x7fa8bd };
+const FLOOR = { base: 0xdccfb4, a: 0xd8c59e, b: 0xceba91, seam: 0xa89873, baseboard: 0x8a7458, baseLight: 0xe8d7b4, baseDark: 0x6f5c45 };
+const INK = 0x4b4453;
+
 interface Placed {
   uid: string; def: ItemDef; img: Phaser.GameObjects.Image; ok: boolean;
   angle: number; alt: boolean; hostUid?: string; slot?: number; pulse?: Phaser.Tweens.Tween;
+  shadow?: Phaser.GameObjects.Ellipse;
 }
 interface DragData {
   kind: 'tray' | 'placed'; uid: string; img: Phaser.GameObjects.Image; homeX: number; homeY: number;
   icon?: Phaser.GameObjects.Image; kids?: { p: Placed; bx: number; by: number }[];
 }
 interface Door {
-  rect: Phaser.GameObjects.Rectangle; inset: Phaser.GameObjects.Rectangle;
-  knob: Phaser.GameObjects.Rectangle; hint: Phaser.GameObjects.Text;
+  img: Phaser.GameObjects.Image; hint: Phaser.GameObjects.Text;
   label: Phaser.GameObjects.Text; zone: ZoneDef; open: boolean;
 }
 type Res = { reject: string } | { x: number; y: number; ok: boolean; msg: string; hostUid?: string; slot?: number };
@@ -131,13 +137,40 @@ export class LevelScene extends Phaser.Scene {
 
   private drawRoom(): void {
     this.drawAmbience();
+    this.level.zones.forEach(z => this.drawZoneBase(z));
     this.level.zones.forEach(z => {
-      const s = ZSTYLE[z.type];
-      this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setStrokeStyle(1, s.line).setDepth(1);
-      this.add.text(z.x + 3, z.y + 2, z.label, textStyle('#4b4453', 10)).setDepth(2);
+      this.drawZoneArt(z);
+      this.drawZoneLabel(z);
       if (z.door) this.makeDoor(z);
     });
-    this.drawSurfaceDetails();
+  }
+
+  private drawZoneBase(z: ZoneDef): void {
+    const s = ZSTYLE[z.type];
+    if (z.type !== 'piso') {
+      this.add.rectangle(z.x + 2, z.y + 2, z.w, z.h, INK, 0.08)
+        .setOrigin(0).setDepth(0.8);
+    }
+    this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setDepth(1);
+  }
+
+  private drawZoneLabel(z: ZoneDef): void {
+    const door = !!z.door;
+    const x = z.x + (door ? 12 : 3);
+    const yOff = z.type === 'mesada' || z.type === 'escritorio_personal' || z.type === 'piso' ? 5 : 2;
+    this.add.text(x, z.y + yOff, z.label, textStyle(door ? '#eaf6ff' : '#4b4453', 10))
+      .setDepth(2);
+  }
+
+  private drawZoneArt(z: ZoneDef): void {
+    switch (z.type) {
+      case 'repisa_alta': this.drawShelf(z); break;
+      case 'gabinete_interno': this.drawCabinet(z); break;
+      case 'escritorio_personal': this.drawDesk(z); break;
+      case 'piso': this.drawFloor(z); break;
+      case 'mesada': this.drawBench(z); break;
+      default: break;
+    }
   }
 
   /** Detalles decorativos que hacen que el cuarto se sienta habitado. */
@@ -161,59 +194,241 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
-  private drawSurfaceDetails(): void {
-    const g = this.add.graphics().setDepth(1.5);
-    this.level.zones.forEach(z => {
-      if (z.type === 'mesada') {
-        g.lineStyle(1, 0xb8956a, 0.22);
-        for (let y = z.y + 8; y < z.y + z.h - 2; y += 9) {
-          g.beginPath(); g.moveTo(z.x + 2, y); g.lineTo(z.x + z.w - 2, y); g.strokePath();
-        }
-        g.lineStyle(1, 0xffffff, 0.35);
-        g.beginPath(); g.moveTo(z.x + 2, z.y + 1); g.lineTo(z.x + z.w - 2, z.y + 1); g.strokePath();
-      } else if (z.type === 'escritorio_personal') {
-        g.fillStyle(0xf2a7b8, 0.22);
-        g.fillRect(z.x + 7, z.y + 9, Math.min(36, z.w - 14), 24);
-        g.lineStyle(1, 0xd98aa0, 0.45);
-        g.strokeRect(z.x + 7, z.y + 9, Math.min(36, z.w - 14), 24);
-      } else if (z.type === 'repisa_alta') {
-        g.lineStyle(1, 0xffffff, 0.3);
-        g.beginPath(); g.moveTo(z.x + 2, z.y + 2); g.lineTo(z.x + z.w - 2, z.y + 2); g.strokePath();
-        g.lineStyle(1, 0xb96f55, 0.35);
-        for (let x = z.x + 18; x < z.x + z.w - 8; x += 38) {
-          g.beginPath(); g.moveTo(x, z.y + z.h - 1); g.lineTo(x + 4, z.y + z.h + 3); g.strokePath();
-        }
-      } else if (z.type === 'gabinete_interno') {
-        g.lineStyle(1, 0x5e9bc9, 0.3);
-        g.beginPath(); g.moveTo(z.x + 3, z.y + z.h * 0.55); g.lineTo(z.x + z.w - 3, z.y + z.h * 0.55); g.strokePath();
-      } else if (z.type === 'piso') {
-        g.lineStyle(1, 0xa89873, 0.3);
-        for (let y = z.y + 7; y < z.y + z.h; y += 7) {
-          g.beginPath(); g.moveTo(z.x, y); g.lineTo(z.x + z.w, y); g.strokePath();
-        }
-        for (let x = 12; x < z.x + z.w; x += 18) {
-          const y0 = z.y + 7 * (Math.floor((x - z.x) / 18) % 3);
-          g.beginPath(); g.moveTo(x, y0); g.lineTo(x, Math.min(y0 + 7, z.y + z.h)); g.strokePath();
-        }
-        if (z.h >= 20) {
-          const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 2;
-          this.add.rectangle(cx, cy, Math.min(74, z.w * 0.5), 14, 0xf2c6cf, 0.85)
-            .setStrokeStyle(1, 0xc98fa0).setDepth(1.7);
-          this.add.rectangle(cx, cy, Math.min(62, z.w * 0.42), 2, 0xfff8e7, 0.7).setDepth(1.8);
-        }
+  /** Estante de madera con balda gruesa, veta y soportes en L. */
+  private drawShelf(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    // Panel de fondo cálido para separar el estante de la pared.
+    g.fillStyle(0xf3e2c8, 0.92).fillRect(z.x, z.y, z.w, z.h);
+    // Juntas verticales del fondo de madera.
+    for (let x = z.x + 24; x < z.x + z.w - 8; x += 26) {
+      g.fillStyle(0xdcc7a8, 0.55).fillRect(x, z.y + 4, 1, z.h - 12);
+    }
+    g.fillStyle(0xdcc7a8, 0.35).fillRect(z.x + 1, z.y + 4, 1, z.h - 12);
+    g.fillStyle(0xffffff, 0.25).fillRect(z.x + 2, z.y + 4, 1, z.h - 12);
+    g.fillStyle(INK, 0.06).fillRect(z.x, z.y, z.w, 3);
+    g.fillStyle(0xffffff, 0.4).fillRect(z.x, z.y + 3, z.w, 1);
+
+    const py = z.y + z.h - 7;
+    // Balda: canto oscuro, madera y brillo superior.
+    g.fillStyle(WOOD.deep, 1).fillRect(z.x, py, z.w, 7);
+    g.fillStyle(WOOD.base, 1).fillRect(z.x, py, z.w, 5);
+    g.fillStyle(WOOD.light, 1).fillRect(z.x, py, z.w, 1);
+    g.fillStyle(WOOD.grain, 1).fillRect(z.x, py + 4, z.w, 1);
+    for (let x = z.x + 6; x < z.x + z.w - 4; x += 15) {
+      g.fillStyle(WOOD.grain, 0.65).fillRect(x, py + 2, 6, 1);
+    }
+    g.fillStyle(WOOD.deep, 1).fillRect(z.x, py, 2, 7);
+    g.fillStyle(WOOD.deep, 1).fillRect(z.x + z.w - 2, py, 2, 7);
+
+    // Soportes en L debajo de la balda.
+    for (let x = z.x + 14; x < z.x + z.w - 8; x += 36) {
+      g.fillStyle(WOOD.deep, 1).fillRect(x, py + 5, 2, 7);
+      g.fillStyle(WOOD.grain, 1).fillRect(x + 2, py + 5, 2, 2);
+      g.fillStyle(WOOD.dark, 1).fillRect(x + 2, py + 7, 2, 5);
+    }
+    g.fillStyle(INK, 0.07).fillRect(z.x + 2, py + 10, z.w - 4, 2);
+  }
+
+  /** Mesada de laboratorio con canto frontal y veta. */
+  private drawBench(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    g.fillStyle(0xd9b183, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, 3);
+    g.fillStyle(WOOD.light, 0.75).fillRect(z.x, z.y, z.w, 1);
+    g.fillStyle(WOOD.light, 0.45).fillRect(z.x, z.y + 3, 2, z.h - 3);
+    g.fillStyle(WOOD.dark, 0.55).fillRect(z.x + z.w - 2, z.y + 3, 2, z.h - 3);
+
+    g.lineStyle(1, WOOD.grain, 0.3);
+    for (let y = z.y + 9; y < z.y + z.h - 6; y += 10) {
+      g.beginPath(); g.moveTo(z.x + 3, y); g.lineTo(z.x + z.w - 3, y); g.strokePath();
+    }
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y + z.h - 5, z.w, 5);
+    g.fillStyle(WOOD.light, 0.65).fillRect(z.x, z.y + z.h - 5, z.w, 1);
+    g.fillStyle(WOOD.deep, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+    g.fillStyle(INK, 0.12).fillRect(z.x + 2, z.y + z.h + 1, z.w - 4, 3);
+  }
+
+  /** Escritorio de madera con canto, cajón y tapete. */
+  private drawDesk(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    g.fillStyle(WOOD.base, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, 3);
+    g.fillStyle(WOOD.light, 0.8).fillRect(z.x, z.y, z.w, 1);
+    g.fillStyle(WOOD.light, 0.5).fillRect(z.x, z.y + 3, 2, z.h - 4);
+    g.fillStyle(WOOD.dark, 0.6).fillRect(z.x + z.w - 2, z.y + 3, 2, z.h - 4);
+
+    g.lineStyle(1, WOOD.grain, 0.32);
+    for (let y = z.y + 20; y < z.y + z.h - 8; y += 12) {
+      g.beginPath(); g.moveTo(z.x + 3, y); g.lineTo(z.x + z.w - 3, y); g.strokePath();
+    }
+
+    // Tapete de escritorio con doble pespunte.
+    const mw = Math.min(38, z.w - 16), mh = 25;
+    const mx = z.x + 8, my = z.y + 18;
+    g.fillStyle(0xf2a7b8, 0.42).fillRect(mx, my, mw, mh);
+    g.lineStyle(1, 0xd98aa0, 0.75); g.strokeRect(mx, my, mw, mh);
+    g.lineStyle(1, 0xffffff, 0.35); g.strokeRect(mx + 2, my + 2, mw - 4, mh - 4);
+    g.fillStyle(0xffffff, 0.2).fillRect(mx + 2, my + 2, mw - 4, 2);
+    // Cuadrícula sutil del tapete.
+    g.lineStyle(1, 0xffffff, 0.18);
+    for (let x = mx + 7; x < mx + mw - 4; x += 6) {
+      g.beginPath(); g.moveTo(x, my + 5); g.lineTo(x, my + mh - 4); g.strokePath();
+    }
+    for (let y = my + 7; y < my + mh - 4; y += 6) {
+      g.beginPath(); g.moveTo(mx + 5, y); g.lineTo(mx + mw - 4, y); g.strokePath();
+    }
+
+    // Lámpara de escritorio en la esquina.
+    const lx = z.x + z.w - 18, ly = z.y + 27;
+    g.fillStyle(0xf5d77e, 0.16).fillCircle(lx + 4, ly + 12, 7);
+    g.fillStyle(WOOD.deep, 1).fillRect(lx, ly + 20, 10, 2);
+    g.fillStyle(METAL.dark, 1).fillRect(lx + 4, ly + 12, 2, 8);
+    g.fillStyle(METAL.dark, 1).fillTriangle(lx - 2, ly + 12, lx + 10, ly + 12, lx + 4, ly + 5);
+    g.fillStyle(0xf5d77e, 1).fillTriangle(lx, ly + 11, lx + 8, ly + 11, lx + 4, ly + 7);
+    g.fillStyle(0xffffff, 0.6).fillRect(lx + 3, ly + 8, 2, 2);
+
+    // Canto frontal y cajón.
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y + z.h - 6, z.w, 6);
+    g.fillStyle(WOOD.light, 0.6).fillRect(z.x, z.y + z.h - 6, z.w, 1);
+    g.fillStyle(WOOD.deep, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+    const dw = Math.min(34, z.w - 22);
+    const dx = z.x + (z.w - dw) / 2;
+    g.fillStyle(WOOD.base, 1).fillRect(dx, z.y + z.h - 9, dw, 4);
+    g.fillStyle(WOOD.deep, 1).fillRect(dx + dw / 2 - 3, z.y + z.h - 7, 6, 1);
+    g.fillStyle(INK, 0.12).fillRect(z.x + 2, z.y + z.h + 1, z.w - 4, 3);
+  }
+
+  /** Suelo de tablones con zócalo y alfombra pixelada. */
+  private drawFloor(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.2);
+    const rowH = 6;
+    for (let row = 0; row * rowH < z.h; row++) {
+      const y = z.y + row * rowH;
+      const h = Math.min(rowH, z.h - row * rowH);
+      g.fillStyle(row % 2 ? FLOOR.a : FLOOR.b, 1).fillRect(z.x, y, z.w, h);
+      g.fillStyle(FLOOR.seam, 0.5).fillRect(z.x, y + h - 1, z.w, 1);
+      const off = (row % 2) * 18;
+      for (let x = z.x + off + 6; x < z.x + z.w; x += 36) {
+        g.fillStyle(FLOOR.seam, 0.32).fillRect(x, y, 1, h);
+      }
+      g.fillStyle(0xb9a57c, 0.45).fillRect(z.x + 6 + (row % 3) * 9, y + 2, 8, 1);
+    }
+    // Zócalo contra la pared.
+    g.fillStyle(FLOOR.baseboard, 1).fillRect(z.x, z.y, z.w, 2);
+    g.fillStyle(FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
+    g.fillStyle(FLOOR.baseDark, 0.4).fillRect(z.x, z.y + 4, z.w, 1);
+    g.fillStyle(INK, 0.08).fillRect(z.x, z.y, z.w, 6);
+
+    if (z.h >= 20) {
+      const rw = Math.min(78, z.w * 0.52), rh = Math.min(16, z.h - 8);
+      const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 3;
+      this.add.rectangle(cx + 1, cy + 1, rw + 2, rh + 2, INK, 0.14).setDepth(1.4);
+      this.add.rectangle(cx, cy, rw, rh, 0xeaa6b6).setStrokeStyle(1, 0xb96f82).setDepth(1.45);
+      this.add.rectangle(cx, cy, rw - 6, rh - 6, 0xf6c6d0).setStrokeStyle(1, 0xd98aa0).setDepth(1.5);
+      const rg = this.add.graphics().setDepth(1.55);
+      rg.fillStyle(0xfff3e2, 0.9);
+      for (let x = cx - rw / 2 + 7; x <= cx + rw / 2 - 7; x += 9) {
+        rg.fillRect(x, cy - 2, 2, 2);
+        rg.fillRect(x, cy + 2, 2, 2);
+      }
+      rg.fillStyle(0xfff3e2, 0.75);
+      for (let x = cx - rw / 2 + 3; x < cx + rw / 2 - 3; x += 4) {
+        rg.fillRect(x, cy - rh / 2 - 1, 1, 1);
+        rg.fillRect(x, cy + rh / 2, 1, 1);
+      }
+    }
+  }
+
+  /** Interior del casillero: marco grueso, fondo con profundidad y balda. */
+  private drawCabinet(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    g.fillStyle(METAL.deep, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(METAL.panel, 1).fillRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+    g.fillStyle(METAL.light, 0.3).fillRect(z.x + 2, z.y + 2, 2, z.h - 4);
+    g.fillStyle(METAL.deep, 0.55).fillRect(z.x + z.w - 4, z.y + 2, 2, z.h - 4);
+    g.fillStyle(METAL.deep, 0.45).fillRect(z.x + 4, z.y + 3, z.w - 8, 5);
+    g.fillStyle(METAL.back, 1).fillRect(z.x + 5, z.y + 7, z.w - 10, z.h - 13);
+    g.lineStyle(1, METAL.dark, 0.55).strokeRect(z.x + 5, z.y + 7, z.w - 10, z.h - 13);
+
+    g.lineStyle(1, METAL.dark, 0.18);
+    for (let x = z.x + 8; x < z.x + z.w - 8; x += 5) {
+      g.beginPath(); g.moveTo(x, z.y + 8); g.lineTo(x, z.y + z.h - 7); g.strokePath();
+    }
+
+    // Balda interior.
+    const sy = z.y + z.h * 0.55;
+    g.fillStyle(METAL.light, 1).fillRect(z.x + 4, sy, z.w - 8, 2);
+    g.fillStyle(METAL.dark, 1).fillRect(z.x + 4, sy + 2, z.w - 8, 1);
+    g.fillStyle(METAL.deep, 0.35).fillRect(z.x + 4, sy + 3, z.w - 8, 2);
+    g.fillStyle(METAL.deep, 0.4).fillRect(z.x + 3, z.y + z.h - 7, z.w - 6, 4);
+  }
+
+
+
+  private makeDoor(z: ZoneDef): void {
+    const key = `door-${this.level.id}-${z.id}-${z.w}x${z.h}`;
+    this.ensureDoorTexture(key, z.w, z.h);
+    const img = this.add.image(z.x, z.y, key).setOrigin(0).setDepth(50)
+      .setInteractive({ useHandCursor: true });
+    const hint = this.add.text(z.x + z.w / 2, z.y + z.h / 2 - 14, 'toca para abrir',
+      textStyle('#2f4f66', 10)).setOrigin(0.5).setDepth(51);
+    const label = this.add.text(z.x + z.w / 2, z.y + 5, z.label, textStyle('#33556f', 10))
+      .setOrigin(0.5, 0).setDepth(51.5);
+    this.doors.set(z.id, { img, hint, label, zone: z, open: false });
+    img.on('pointerdown', () => {
+      if (!this.drag.busy) {
+        audio.unlock();
+        this.setDoor(z.id, !this.doors.get(z.id)!.open, true);
+        this.save();
       }
     });
   }
 
-  private makeDoor(z: ZoneDef): void {
-    const rect = this.add.rectangle(z.x, z.y, z.w, z.h, 0x8fb8d4).setOrigin(0).setStrokeStyle(1, 0x4b6f8f).setDepth(50).setInteractive({ useHandCursor: true });
-    const inset = this.add.rectangle(z.x + z.w / 2, z.y + z.h / 2, z.w - 10, z.h - 10, 0x9cc7e8, 0.35)
-      .setStrokeStyle(1, 0x6f9cbb, 0.65).setDepth(50.2);
-    const knob = this.add.rectangle(z.x + z.w - 8, z.y + z.h / 2, 3, 8, COLORS.cream).setDepth(51);
-    const hint = this.add.text(z.x + z.w / 2, z.y + z.h / 2 - 14, 'toca para abrir', textStyle('#fffaf0', 10)).setOrigin(0.5).setDepth(51);
-    const label = this.add.text(z.x + 3, z.y + 2, z.label, textStyle('#33556f', 10)).setDepth(51.5);
-    this.doors.set(z.id, { rect, inset, knob, hint, label, zone: z, open: false });
-    rect.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); this.setDoor(z.id, !this.doors.get(z.id)!.open, true); this.save(); } });
+  /** Textura de puerta metálica con bisagras, manija y placa de rótulo. */
+  private ensureDoorTexture(key: string, w: number, h: number): void {
+    if (this.textures.exists(key)) return;
+    const tex = this.textures.createCanvas(key, w, h);
+    if (!tex) return;
+    const ctx = tex.getContext();
+    const px = (x: number, y: number, ww: number, hh: number, color: string) => {
+      ctx.fillStyle = color; ctx.fillRect(x, y, ww, hh);
+    };
+
+    px(0, 0, w, h, '#4b6f8f');
+    px(1, 1, w - 2, h - 2, '#8fb8d4');
+    px(1, 1, w - 2, 1, '#b7d9ec');
+    px(1, h - 2, w - 2, 1, '#6f9cbb');
+    px(w - 2, 1, 1, h - 2, '#35505f');
+
+    // Panel hundido.
+    const px0 = 6, py0 = 20, pw = w - 12, ph = h - 28;
+    px(px0, py0, pw, ph, '#9cc7e8');
+    px(px0, py0, pw, 1, '#cfe8f5');
+    px(px0, py0, 1, ph, '#cfe8f5');
+    px(px0, py0 + ph - 1, pw, 1, '#6f9cbb');
+    px(px0 + pw - 1, py0, 1, ph, '#35505f');
+
+    // Vetas verticales sutiles del metal.
+    ctx.globalAlpha = 0.16;
+    for (let x = 3; x < w - 3; x += 5) px(x, 2, 1, h - 4, '#35505f');
+    ctx.globalAlpha = 1;
+
+    // Línea de apoyo del rótulo (el texto se dibuja encima).
+    px(8, 17, w - 16, 1, '#6f9cbb');
+
+    // Manija y bisagras.
+    const hx = w - 12, hy = Math.round(h / 2) - 5;
+    px(hx, hy, 4, 10, '#4b6f8f');
+    px(hx + 1, hy + 1, 2, 8, '#f6efdc');
+    px(hx + 1, hy + 1, 1, 8, '#ffffff');
+    px(2, Math.round(h * 0.2), 2, 6, '#35505f');
+    px(2, Math.round(h * 0.72), 2, 6, '#35505f');
+
+    // Rejillas inferiores.
+    ctx.globalAlpha = 0.5;
+    for (let i = 0; i < 3; i++) px(8, h - 13 + i * 2, Math.min(20, w - 16), 1, '#6f9cbb');
+    ctx.globalAlpha = 1;
+    tex.refresh();
   }
 
   private setDoor(id: string, open: boolean, animate: boolean): void {
@@ -221,12 +436,9 @@ export class LevelScene extends Phaser.Scene {
     d.open = open;
     const apply = (t: number) => {
       const closed = t > 0.5;
-      d.rect.scaleX = t;
-      d.inset.scaleX = t;
-      d.inset.x = d.zone.x + (d.zone.w / 2) * t;
-      d.inset.setVisible(closed);
-      d.knob.x = d.zone.x + d.zone.w * t - 8 * t;
-      d.knob.setVisible(closed); d.hint.setVisible(closed); d.label.setVisible(closed);
+      d.img.scaleX = t;
+      d.hint.setVisible(closed);
+      d.label.setVisible(closed);
     };
     const target = open ? 0.12 : 1;
     if (animate) {
@@ -235,7 +447,11 @@ export class LevelScene extends Phaser.Scene {
     } else apply(target);
     const r = new Phaser.Geom.Rectangle(d.zone.x, d.zone.y, d.zone.w, d.zone.h);
     this.placed.forEach(p => {
-      if (r.contains(p.img.x, p.img.y)) { p.img.setVisible(open); if (p.img.input) p.img.input.enabled = open; }
+      if (r.contains(p.img.x, p.img.y)) {
+        p.img.setVisible(open);
+        p.shadow?.setVisible(open);
+        if (p.img.input) p.img.input.enabled = open;
+      }
     });
   }
 
@@ -418,17 +634,36 @@ export class LevelScene extends Phaser.Scene {
     if (alt && def.altSprite) img.setTexture(def.altSprite);
     img.setInteractive(this.hitArea(f, 2));
     img.on('pointerdown', (ptr: Phaser.Input.Pointer) => this.startPlacedDrag(p, ptr));
+    p.shadow = this.add.ellipse(0, 0, 1, 1, 0x2e2a36, 0.18).setDepth(9.5);
     this.placed.set(uid, p);
+    this.updateItemShadow(p);
     return p;
   }
 
-  private settle(p: Placed): void { p.img.setDepth(10 + p.img.y / 1000); }
+  private settle(p: Placed): void {
+    p.img.setDepth(10 + p.img.y / 1000);
+    this.updateItemShadow(p);
+  }
+
+  /** Sombra de contacto que asienta cada objeto sobre el mueble. */
+  private updateItemShadow(p: Placed): void {
+    if (!p.shadow) return;
+    const a = Phaser.Math.DegToRad(p.img.angle);
+    const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    const bw = p.img.displayWidth * c + p.img.displayHeight * s;
+    const bh = p.img.displayWidth * s + p.img.displayHeight * c;
+    p.shadow.setDisplaySize(Math.max(8, bw * 0.62), Math.max(3, bh * 0.14));
+    p.shadow.setPosition(p.img.x, p.img.y + bh / 2 - 1);
+    p.shadow.setVisible(p.img.visible);
+  }
 
   private startPlacedDrag(p: Placed, ptr: Phaser.Input.Pointer): void {
     if (this.drag.busy || !p.img.visible) return;
     audio.unlock();
     p.pulse?.stop(); p.img.setAlpha(1).clearTint();
+    p.shadow?.setVisible(false);
     const kids = p.def.hosts ? [...this.placed.values()].filter(q => q.hostUid === p.uid).map(q => ({ p: q, bx: q.img.x, by: q.img.y })) : undefined;
+    kids?.forEach(k => k.p.shadow?.setVisible(false));
     this.drag.begin(p.img, { kind: 'placed', uid: p.uid, img: p.img, homeX: p.img.x, homeY: p.img.y, kids }, ptr, PLACE_SCALE);
     this.showDragLabel(p.def, p.img.x, p.img.y);
   }
@@ -440,6 +675,7 @@ export class LevelScene extends Phaser.Scene {
     if (p.hostUid) this.tweens.add({ targets: p.img, y: p.img.y - 3, yoyo: true, duration: 70 });
     else if (p.def.altSprite) { p.alt = !p.alt; p.img.setTexture(p.alt ? p.def.altSprite : p.def.sprite); }
     else { p.angle = (p.angle + 90) % 360; p.img.setAngle(p.angle); }
+    this.updateItemShadow(p);
     audio.place(p.def.material);
     this.revalidateAll();
     this.save();
