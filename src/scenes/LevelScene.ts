@@ -200,7 +200,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Ventana soleada del cuarto infantil, a la derecha del escritorio. */
   private drawWindow(): void {
-    const x = 124, y = 72, w = 48, h = 96;
+    const x = 124, y = 88, w = 48, h = 68;
     const g = this.add.graphics().setDepth(0.6);
     g.fillStyle(INK, 0.12).fillRect(x - 2, y - 2, w + 4, h + 4);
     g.fillStyle(0xbee9e8, 1).fillRect(x, y, w, h);
@@ -215,7 +215,7 @@ export class LevelScene extends Phaser.Scene {
     g.lineStyle(3, 0xf7f3e9, 1); g.strokeRect(x, y, w, h);
     g.lineStyle(1, 0xb5835a, 1); g.strokeRect(x + 1, y + 1, w - 2, h - 2);
     g.fillStyle(0xf7f3e9, 1).fillRect(x + Math.floor(w / 2) - 1, y, 2, h);
-    g.fillRect(x, y + 44, w, 2);
+    g.fillRect(x, y + Math.floor(h / 2), w, 2);
 
     // Cortinas interiores.
     g.fillStyle(0xf2a6b3, 1).fillRect(x + 3, y + 3, 7, h - 6);
@@ -438,7 +438,7 @@ export class LevelScene extends Phaser.Scene {
   private drawChildDesk(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
     const fy = this.floorY();
-    const inset = 4;
+    const inset = 6;
     const topBottom = z.y + z.h;
     const frontH = 16;
     const frontBottom = topBottom + frontH;

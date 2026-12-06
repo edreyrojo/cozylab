@@ -6,8 +6,8 @@
   "boxStyle": "carton",
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa de colores", "x": 8, "y": 28, "w": 80, "h": 34 },
-    { "id": "tablero", "type": "tablero", "label": "tablero de corcho", "x": 96, "y": 28, "w": 48, "h": 32 },
-    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 8, "y": 70, "w": 112, "h": 48 },
+    { "id": "tablero", "type": "tablero", "label": "tablero de corcho", "x": 96, "y": 26, "w": 72, "h": 44 },
+    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 8, "y": 100, "w": 112, "h": 48 },
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
   ],
   "boxes": [
