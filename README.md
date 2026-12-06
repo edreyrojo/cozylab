@@ -90,6 +90,9 @@ si giras el teléfono, aparece un aviso para volver a vertical.
 
 ## Cómo jugar
 
+- En el menú, el capítulo actual queda seleccionado: pulsa el botón grande para
+  continuar. Los números 1–5 permiten elegir otro capítulo y las palomitas marcan
+  los completados.
 - Toca una caja para abrirla.
 - Arrastra un objeto a su sitio. La sombra indica dónde va a caer.
 - El objeto flota sobre el dedo para que no tapes el destino.
