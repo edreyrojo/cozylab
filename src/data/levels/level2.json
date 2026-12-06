@@ -5,9 +5,9 @@
   "ready": true,
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 32 },
-    { "id": "mesada", "type": "mesada", "label": "mesada de trabajo", "x": 8, "y": 66, "w": 164, "h": 56 },
+    { "id": "mesada", "type": "mesada", "label": "mesada de trabajo", "x": 8, "y": 66, "w": 164, "h": 34 },
     { "id": "gabinete", "type": "gabinete_interno", "label": "gabinete", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
-    { "id": "rincon", "type": "escritorio_personal", "label": "tu rincón", "x": 96, "y": 130, "w": 76, "h": 74 },
+    { "id": "rincon", "type": "escritorio_personal", "label": "tu rincón", "x": 96, "y": 130, "w": 76, "h": 40 },
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
   ],
   "boxes": [

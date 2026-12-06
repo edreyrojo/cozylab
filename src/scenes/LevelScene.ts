@@ -33,8 +33,7 @@ interface DragData {
   icon?: Phaser.GameObjects.Image; kids?: { p: Placed; bx: number; by: number }[];
 }
 interface Door {
-  img: Phaser.GameObjects.Image; hint: Phaser.GameObjects.Text;
-  label: Phaser.GameObjects.Text; zone: ZoneDef; open: boolean;
+  img: Phaser.GameObjects.Image; zone: ZoneDef; open: boolean;
 }
 type Res = { reject: string } | { x: number; y: number; ok: boolean; msg: string; hostUid?: string; slot?: number };
 
@@ -108,7 +107,7 @@ export class LevelScene extends Phaser.Scene {
     this.toast(`Nivel ${L.id}: ${L.title}`, 2500);
     if (!this.placed.size) {
       this.time.delayedCall(2800, () => {
-        if (!this.placed.size) this.toast('Abre una caja y arrastra los objetos a su sitio', 3400);
+        if (!this.placed.size) this.toast('Abre una caja y arrastra los objetos. Toca las puertas para abrirlas.', 3800);
       });
     }
     this.time.delayedCall(300, () => this.checkComplete());
@@ -140,7 +139,6 @@ export class LevelScene extends Phaser.Scene {
     this.level.zones.forEach(z => this.drawZoneBase(z));
     this.level.zones.forEach(z => {
       this.drawZoneArt(z);
-      this.drawZoneLabel(z);
       if (z.door) this.makeDoor(z);
     });
   }
@@ -154,14 +152,6 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setDepth(1);
   }
 
-  private drawZoneLabel(z: ZoneDef): void {
-    const door = !!z.door;
-    const x = z.x + (door ? 12 : 3);
-    const yOff = z.type === 'mesada' || z.type === 'escritorio_personal' || z.type === 'piso' ? 5 : 2;
-    this.add.text(x, z.y + yOff, z.label, textStyle(door ? '#eaf6ff' : '#4b4453', 10))
-      .setDepth(2);
-  }
-
   private drawZoneArt(z: ZoneDef): void {
     switch (z.type) {
       case 'repisa_alta': this.drawShelf(z); break;
@@ -171,6 +161,13 @@ export class LevelScene extends Phaser.Scene {
       case 'mesada': this.drawBench(z); break;
       default: break;
     }
+  }
+
+  /** Línea del piso del nivel, para que patas y bases se apoyen ahí. */
+  private floorY(): number {
+    const piso = this.level.zones.find(z => z.type === 'piso');
+    // Los muebles se apoyan delante del zócalo, sobre los tablones.
+    return piso ? piso.y + 5 : GAME_H - 100;
   }
 
   /** Detalles decorativos que hacen que el cuarto se sienta habitado. */
@@ -194,92 +191,192 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
-  /** Estante de madera con balda gruesa, veta y soportes en L. */
+  /** Repisa alta en 3/4: plano superior claro, canto medio y soportes oscuros. */
   private drawShelf(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
-    // Panel de fondo cálido para separar el estante de la pared.
-    g.fillStyle(0xf3e2c8, 0.92).fillRect(z.x, z.y, z.w, z.h);
-    // Juntas verticales del fondo de madera.
+    // Fondo panelado de la pared.
+    g.fillStyle(0xf3e2c8, 0.96).fillRect(z.x, z.y, z.w, z.h);
     for (let x = z.x + 24; x < z.x + z.w - 8; x += 26) {
-      g.fillStyle(0xdcc7a8, 0.55).fillRect(x, z.y + 4, 1, z.h - 12);
+      g.fillStyle(0xdcc7a8, 0.55).fillRect(x, z.y + 4, 1, z.h - 14);
     }
-    g.fillStyle(0xdcc7a8, 0.35).fillRect(z.x + 1, z.y + 4, 1, z.h - 12);
-    g.fillStyle(0xffffff, 0.25).fillRect(z.x + 2, z.y + 4, 1, z.h - 12);
-    g.fillStyle(INK, 0.06).fillRect(z.x, z.y, z.w, 3);
+    g.fillStyle(0xdcc7a8, 0.35).fillRect(z.x + 1, z.y + 4, 1, z.h - 14);
+    g.fillStyle(0xffffff, 0.25).fillRect(z.x + 2, z.y + 4, 1, z.h - 14);
+    g.fillStyle(INK, 0.07).fillRect(z.x, z.y, z.w, 3);
     g.fillStyle(0xffffff, 0.4).fillRect(z.x, z.y + 3, z.w, 1);
 
-    const py = z.y + z.h - 7;
-    // Balda: canto oscuro, madera y brillo superior.
-    g.fillStyle(WOOD.deep, 1).fillRect(z.x, py, z.w, 7);
-    g.fillStyle(WOOD.base, 1).fillRect(z.x, py, z.w, 5);
-    g.fillStyle(WOOD.light, 1).fillRect(z.x, py, z.w, 1);
-    g.fillStyle(WOOD.grain, 1).fillRect(z.x, py + 4, z.w, 1);
-    for (let x = z.x + 6; x < z.x + z.w - 4; x += 15) {
-      g.fillStyle(WOOD.grain, 0.65).fillRect(x, py + 2, 6, 1);
-    }
-    g.fillStyle(WOOD.deep, 1).fillRect(z.x, py, 2, 7);
-    g.fillStyle(WOOD.deep, 1).fillRect(z.x + z.w - 2, py, 2, 7);
+    const backY = z.y + z.h - 18;
+    const frontY = z.y + z.h - 8;
+    const inset = 4;
 
-    // Soportes en L debajo de la balda.
-    for (let x = z.x + 14; x < z.x + z.w - 8; x += 36) {
-      g.fillStyle(WOOD.deep, 1).fillRect(x, py + 5, 2, 7);
-      g.fillStyle(WOOD.grain, 1).fillRect(x + 2, py + 5, 2, 2);
-      g.fillStyle(WOOD.dark, 1).fillRect(x + 2, py + 7, 2, 5);
+    // Plano superior escorzado.
+    g.fillStyle(WOOD.light, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, backY);
+    g.lineTo(z.x + z.w - inset, backY);
+    g.lineTo(z.x + z.w, frontY);
+    g.lineTo(z.x, frontY);
+    g.closePath(); g.fillPath();
+
+    g.lineStyle(1, WOOD.grain, 0.4);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const y = backY + (frontY - backY) * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, y); g.lineTo(z.x + z.w - pad, y); g.strokePath();
     }
-    g.fillStyle(INK, 0.07).fillRect(z.x + 2, py + 10, z.w - 4, 2);
+
+    // Contornos coloreados del tablero.
+    g.lineStyle(1, WOOD.deep, 0.8);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x + z.w - inset, backY); g.strokePath();
+    g.lineStyle(1, WOOD.dark, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x, frontY); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, backY); g.lineTo(z.x + z.w, frontY); g.strokePath();
+
+    // Laterales del estante.
+    g.fillStyle(WOOD.dark, 1).fillTriangle(z.x, backY, z.x + inset, backY, z.x, frontY);
+    g.fillStyle(WOOD.dark, 1).fillTriangle(z.x + z.w, backY, z.x + z.w - inset, backY, z.x + z.w, frontY);
+
+    // Canto frontal grueso.
+    const fasciaH = z.y + z.h - frontY;
+    g.fillStyle(WOOD.base, 1).fillRect(z.x, frontY, z.w, fasciaH);
+    g.fillStyle(WOOD.light, 0.6).fillRect(z.x, frontY, z.w, 1);
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+
+    // Soportes en L oscuros, por debajo.
+    for (let x = z.x + 14; x < z.x + z.w - 8; x += 36) {
+      const by = z.y + z.h;
+      g.fillStyle(WOOD.deep, 1).fillRect(x, by, 3, 7);
+      g.fillStyle(WOOD.dark, 1).fillRect(x + 3, by, 5, 2);
+      g.fillStyle(WOOD.deep, 1).fillRect(x + 3, by + 2, 2, 5);
+      g.fillStyle(WOOD.grain, 0.7).fillRect(x + 1, by + 1, 1, 5);
+    }
+    g.fillStyle(INK, 0.08).fillRect(z.x + 2, z.y + z.h + 5, z.w - 4, 2);
   }
 
-  /** Mesada de laboratorio con canto frontal y veta. */
+  /** Mesada 3/4: tablero escorzado, frente con cajones y patas hasta el piso. */
   private drawBench(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
-    g.fillStyle(0xd9b183, 1).fillRect(z.x, z.y, z.w, z.h);
-    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, 3);
-    g.fillStyle(WOOD.light, 0.75).fillRect(z.x, z.y, z.w, 1);
-    g.fillStyle(WOOD.light, 0.45).fillRect(z.x, z.y + 3, 2, z.h - 3);
-    g.fillStyle(WOOD.dark, 0.55).fillRect(z.x + z.w - 2, z.y + 3, 2, z.h - 3);
+    const fy = this.floorY();
+    const inset = 5;
+    const topBottom = z.y + z.h;
+    const frontH = 16;
+    const frontBottom = topBottom + frontH;
 
-    g.lineStyle(1, WOOD.grain, 0.3);
-    for (let y = z.y + 9; y < z.y + z.h - 6; y += 10) {
-      g.beginPath(); g.moveTo(z.x + 3, y); g.lineTo(z.x + z.w - 3, y); g.strokePath();
+    // Fondo de madera oscura para que el trapecio no deje ver el color base.
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, z.h);
+
+    // Plano superior.
+    g.fillStyle(WOOD.light, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, z.y);
+    g.lineTo(z.x + z.w - inset, z.y);
+    g.lineTo(z.x + z.w, topBottom);
+    g.lineTo(z.x, topBottom);
+    g.closePath(); g.fillPath();
+
+    g.lineStyle(1, WOOD.grain, 0.35);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const y = z.y + z.h * t;
+      const pad = inset * (1 - t) + 6;
+      g.beginPath(); g.moveTo(z.x + pad, y); g.lineTo(z.x + z.w - pad, y); g.strokePath();
     }
-    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y + z.h - 5, z.w, 5);
-    g.fillStyle(WOOD.light, 0.65).fillRect(z.x, z.y + z.h - 5, z.w, 1);
-    g.fillStyle(WOOD.deep, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
-    g.fillStyle(INK, 0.12).fillRect(z.x + 2, z.y + z.h + 1, z.w - 4, 3);
+    g.lineStyle(1, WOOD.deep, 0.8);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x + z.w - inset, z.y); g.strokePath();
+    g.lineStyle(1, WOOD.dark, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x, topBottom); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, z.y); g.lineTo(z.x + z.w, topBottom); g.strokePath();
+
+    // Frente y cajones.
+    g.fillStyle(WOOD.base, 1).fillRect(z.x, topBottom, z.w, frontH);
+    g.fillStyle(WOOD.light, 0.55).fillRect(z.x, topBottom, z.w, 1);
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, frontBottom - 1, z.w, 1);
+    const dw = (z.w - 44) / 2;
+    const dy = topBottom + 3;
+    const dh = frontH - 6;
+    [z.x + 14, z.x + z.w - 14 - dw].forEach(dx => {
+      g.fillStyle(WOOD.mid, 1).fillRect(dx, dy, dw, dh);
+      g.fillStyle(WOOD.light, 0.35).fillRect(dx, dy, dw, 1);
+      g.fillStyle(WOOD.deep, 0.65).fillRect(dx, dy + dh - 1, dw, 1);
+      g.fillStyle(WOOD.deep, 1).fillRect(dx + Math.floor(dw / 2) - 4, dy + Math.floor(dh / 2), 8, 1);
+    });
+
+    // Patas y hueco bajo la mesa.
+    const legW = 7;
+    if (fy > frontBottom) {
+      g.fillStyle(0x4b4453, 0.4).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, fy - frontBottom);
+      g.fillStyle(0x2e2a36, 0.24).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, 6);
+      const leg = (x: number) => {
+        g.fillStyle(WOOD.dark, 1).fillRect(x, frontBottom, legW, fy - frontBottom);
+        g.fillStyle(WOOD.light, 0.45).fillRect(x, frontBottom, 1, fy - frontBottom);
+        g.fillStyle(WOOD.deep, 0.8).fillRect(x + legW - 1, frontBottom, 1, fy - frontBottom);
+      };
+      leg(z.x + 4);
+      leg(z.x + z.w - legW - 4);
+      // Pata central: asoma entre el gabinete y el escritorio delanteros.
+      const midX = z.x + Math.floor(z.w / 2) - 3;
+      g.fillStyle(WOOD.dark, 1).fillRect(midX, frontBottom, 6, fy - frontBottom);
+      g.fillStyle(WOOD.light, 0.4).fillRect(midX, frontBottom, 1, fy - frontBottom);
+      g.fillStyle(WOOD.deep, 0.8).fillRect(midX + 5, frontBottom, 1, fy - frontBottom);
+      g.fillStyle(WOOD.base, 1).fillRect(z.x + legW + 5, fy - 3, z.w - 2 * legW - 10, 3);
+      g.fillStyle(WOOD.dark, 1).fillRect(z.x + legW + 5, fy - 1, z.w - 2 * legW - 10, 1);
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.9, 4, 0x2e2a36, 0.14).setDepth(1.25);
+    }
   }
 
-  /** Escritorio de madera con canto, cajón y tapete. */
+  /** Escritorio 3/4: tablero escorzado, frente grueso, cajón y patas al piso. */
   private drawDesk(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
-    g.fillStyle(WOOD.base, 1).fillRect(z.x, z.y, z.w, z.h);
-    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, 3);
-    g.fillStyle(WOOD.light, 0.8).fillRect(z.x, z.y, z.w, 1);
-    g.fillStyle(WOOD.light, 0.5).fillRect(z.x, z.y + 3, 2, z.h - 4);
-    g.fillStyle(WOOD.dark, 0.6).fillRect(z.x + z.w - 2, z.y + 3, 2, z.h - 4);
+    const fy = this.floorY();
+    const inset = 4;
+    const topBottom = z.y + z.h;
+    const frontH = 16;
+    const frontBottom = topBottom + frontH;
 
-    g.lineStyle(1, WOOD.grain, 0.32);
-    for (let y = z.y + 20; y < z.y + z.h - 8; y += 12) {
-      g.beginPath(); g.moveTo(z.x + 3, y); g.lineTo(z.x + z.w - 3, y); g.strokePath();
+    // Fondo de madera oscura para que el trapecio no deje ver el color base.
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y, z.w, z.h);
+
+    // Plano superior.
+    g.fillStyle(WOOD.light, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, z.y);
+    g.lineTo(z.x + z.w - inset, z.y);
+    g.lineTo(z.x + z.w, topBottom);
+    g.lineTo(z.x, topBottom);
+    g.closePath(); g.fillPath();
+
+    g.lineStyle(1, WOOD.grain, 0.4);
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      const y = z.y + z.h * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, y); g.lineTo(z.x + z.w - pad, y); g.strokePath();
     }
+    g.lineStyle(1, WOOD.deep, 0.8);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x + z.w - inset, z.y); g.strokePath();
+    g.lineStyle(1, WOOD.dark, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x, topBottom); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, z.y); g.lineTo(z.x + z.w, topBottom); g.strokePath();
 
-    // Tapete de escritorio con doble pespunte.
-    const mw = Math.min(38, z.w - 16), mh = 25;
-    const mx = z.x + 8, my = z.y + 18;
+    // Tapete.
+    const mw = Math.min(30, z.w - 24);
+    const mh = Math.max(10, Math.min(18, z.h - 20));
+    const mx = z.x + 8;
+    const my = z.y + Math.max(8, Math.floor(z.h * 0.3));
     g.fillStyle(0xf2a7b8, 0.42).fillRect(mx, my, mw, mh);
     g.lineStyle(1, 0xd98aa0, 0.75); g.strokeRect(mx, my, mw, mh);
     g.lineStyle(1, 0xffffff, 0.35); g.strokeRect(mx + 2, my + 2, mw - 4, mh - 4);
-    g.fillStyle(0xffffff, 0.2).fillRect(mx + 2, my + 2, mw - 4, 2);
-    // Cuadrícula sutil del tapete.
-    g.lineStyle(1, 0xffffff, 0.18);
-    for (let x = mx + 7; x < mx + mw - 4; x += 6) {
+    g.lineStyle(1, 0xffffff, 0.16);
+    for (let x = mx + 6; x < mx + mw - 4; x += 6) {
       g.beginPath(); g.moveTo(x, my + 5); g.lineTo(x, my + mh - 4); g.strokePath();
     }
     for (let y = my + 7; y < my + mh - 4; y += 6) {
       g.beginPath(); g.moveTo(mx + 5, y); g.lineTo(mx + mw - 4, y); g.strokePath();
     }
 
-    // Lámpara de escritorio en la esquina.
-    const lx = z.x + z.w - 18, ly = z.y + 27;
+    // Lámpara.
+    const lx = z.x + z.w - 17;
+    const ly = z.y + Math.max(10, Math.floor(z.h * 0.34));
     g.fillStyle(0xf5d77e, 0.16).fillCircle(lx + 4, ly + 12, 7);
     g.fillStyle(WOOD.deep, 1).fillRect(lx, ly + 20, 10, 2);
     g.fillStyle(METAL.dark, 1).fillRect(lx + 4, ly + 12, 2, 8);
@@ -287,61 +384,133 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(0xf5d77e, 1).fillTriangle(lx, ly + 11, lx + 8, ly + 11, lx + 4, ly + 7);
     g.fillStyle(0xffffff, 0.6).fillRect(lx + 3, ly + 8, 2, 2);
 
-    // Canto frontal y cajón.
-    g.fillStyle(WOOD.dark, 1).fillRect(z.x, z.y + z.h - 6, z.w, 6);
-    g.fillStyle(WOOD.light, 0.6).fillRect(z.x, z.y + z.h - 6, z.w, 1);
-    g.fillStyle(WOOD.deep, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
-    const dw = Math.min(34, z.w - 22);
+    // Frente grueso con cajón.
+    g.fillStyle(WOOD.base, 1).fillRect(z.x, topBottom, z.w, frontH);
+    g.fillStyle(WOOD.light, 0.55).fillRect(z.x, topBottom, z.w, 1);
+    g.fillStyle(WOOD.dark, 1).fillRect(z.x, frontBottom - 1, z.w, 1);
+    const dw = Math.min(36, z.w - 24);
     const dx = z.x + (z.w - dw) / 2;
-    g.fillStyle(WOOD.base, 1).fillRect(dx, z.y + z.h - 9, dw, 4);
-    g.fillStyle(WOOD.deep, 1).fillRect(dx + dw / 2 - 3, z.y + z.h - 7, 6, 1);
-    g.fillStyle(INK, 0.12).fillRect(z.x + 2, z.y + z.h + 1, z.w - 4, 3);
+    const dy = topBottom + 3;
+    const dh = frontH - 6;
+    g.fillStyle(WOOD.mid, 1).fillRect(dx, dy, dw, dh);
+    g.fillStyle(WOOD.light, 0.35).fillRect(dx, dy, dw, 1);
+    g.fillStyle(WOOD.deep, 0.65).fillRect(dx, dy + dh - 1, dw, 1);
+    g.fillStyle(WOOD.deep, 1).fillRect(dx + Math.floor(dw / 2) - 4, dy + Math.floor(dh / 2), 8, 1);
+
+    // Patas y hueco oscuro hasta el piso.
+    const legW = 7;
+    if (fy > frontBottom) {
+      g.fillStyle(0x4b4453, 0.4).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, fy - frontBottom);
+      g.fillStyle(0x2e2a36, 0.24).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, 6);
+      const leg = (x: number) => {
+        g.fillStyle(WOOD.dark, 1).fillRect(x, frontBottom, legW, fy - frontBottom);
+        g.fillStyle(WOOD.light, 0.45).fillRect(x, frontBottom, 1, fy - frontBottom);
+        g.fillStyle(WOOD.deep, 0.8).fillRect(x + legW - 1, frontBottom, 1, fy - frontBottom);
+      };
+      leg(z.x + 4);
+      leg(z.x + z.w - legW - 4);
+      g.fillStyle(WOOD.base, 1).fillRect(z.x + legW + 5, fy - 3, z.w - 2 * legW - 10, 3);
+      g.fillStyle(WOOD.dark, 1).fillRect(z.x + legW + 5, fy - 1, z.w - 2 * legW - 10, 1);
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.85, 4, 0x2e2a36, 0.22).setDepth(1.25);
+    }
   }
 
-  /** Suelo de tablones con zócalo y alfombra pixelada. */
+  /** Suelo 3/4: tablones con juntas convergentes, zócalo y alfombra. */
   private drawFloor(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.2);
-    const rowH = 6;
-    for (let row = 0; row * rowH < z.h; row++) {
-      const y = z.y + row * rowH;
-      const h = Math.min(rowH, z.h - row * rowH);
+    const floorTop = z.y + 5;
+    const rows = Math.ceil((z.h - 5) / 6);
+    for (let row = 0; row < rows; row++) {
+      const y = floorTop + row * 6;
+      const h = Math.min(6, z.y + z.h - y);
       g.fillStyle(row % 2 ? FLOOR.a : FLOOR.b, 1).fillRect(z.x, y, z.w, h);
-      g.fillStyle(FLOOR.seam, 0.5).fillRect(z.x, y + h - 1, z.w, 1);
-      const off = (row % 2) * 18;
-      for (let x = z.x + off + 6; x < z.x + z.w; x += 36) {
-        g.fillStyle(FLOOR.seam, 0.32).fillRect(x, y, 1, h);
-      }
-      g.fillStyle(0xb9a57c, 0.45).fillRect(z.x + 6 + (row % 3) * 9, y + 2, 8, 1);
+      g.fillStyle(FLOOR.seam, 0.45).fillRect(z.x, y + h - 1, z.w, 1);
+      g.fillStyle(0xb9a57c, 0.4).fillRect(z.x + 6 + (row % 3) * 11, y + 2, 9, 1);
     }
-    // Zócalo contra la pared.
-    g.fillStyle(FLOOR.baseboard, 1).fillRect(z.x, z.y, z.w, 2);
+
+    // Juntas convergentes: atrás estrechas, delante abiertas.
+    const topY = floorTop + 3, botY = z.y + z.h;
+    for (let i = 1; i < 9; i++) {
+      const t = i / 9;
+      const xTop = z.x + z.w * (0.08 + t * 0.84);
+      const xBot = z.x + z.w * t;
+      g.lineStyle(1, FLOOR.seam, 0.35);
+      g.beginPath(); g.moveTo(xTop, topY); g.lineTo(xBot, botY); g.strokePath();
+    }
+    g.fillStyle(FLOOR.baseLight, 0.35).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+
+    // Zócalo y sombra marcada pared-suelo.
+    g.fillStyle(FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
     g.fillStyle(FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
-    g.fillStyle(FLOOR.baseDark, 0.4).fillRect(z.x, z.y + 4, z.w, 1);
-    g.fillStyle(INK, 0.08).fillRect(z.x, z.y, z.w, 6);
+    g.fillStyle(FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
+    g.fillStyle(INK, 0.16).fillRect(z.x, z.y + 5, z.w, 4);
 
     if (z.h >= 20) {
-      const rw = Math.min(78, z.w * 0.52), rh = Math.min(16, z.h - 8);
+      const rw = Math.min(78, z.w * 0.52), rh = Math.min(15, z.h - 10);
       const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 3;
-      this.add.rectangle(cx + 1, cy + 1, rw + 2, rh + 2, INK, 0.14).setDepth(1.4);
-      this.add.rectangle(cx, cy, rw, rh, 0xeaa6b6).setStrokeStyle(1, 0xb96f82).setDepth(1.45);
-      this.add.rectangle(cx, cy, rw - 6, rh - 6, 0xf6c6d0).setStrokeStyle(1, 0xd98aa0).setDepth(1.5);
-      const rg = this.add.graphics().setDepth(1.55);
+      const topY2 = cy - rh / 2, botY2 = cy + rh / 2;
+      const backW = rw * 0.86;
+
+      const shadow = this.add.graphics().setDepth(1.38);
+      shadow.fillStyle(0x2e2a36, 0.14);
+      shadow.beginPath();
+      shadow.moveTo(cx - backW / 2 + 2, topY2 + 2);
+      shadow.lineTo(cx + backW / 2 + 2, topY2 + 2);
+      shadow.lineTo(cx + rw / 2 + 2, botY2 + 2);
+      shadow.lineTo(cx - rw / 2 + 2, botY2 + 2);
+      shadow.closePath(); shadow.fillPath();
+
+      const rg = this.add.graphics().setDepth(1.45);
+      const rugPath = () => {
+        rg.beginPath();
+        rg.moveTo(cx - backW / 2, topY2);
+        rg.lineTo(cx + backW / 2, topY2);
+        rg.lineTo(cx + rw / 2, botY2);
+        rg.lineTo(cx - rw / 2, botY2);
+        rg.closePath();
+      };
+      rg.fillStyle(0xeaa6b6, 1); rugPath(); rg.fillPath();
+      rg.lineStyle(1, 0xb96f82, 1); rugPath(); rg.strokePath();
+
+      rg.lineStyle(1, 0xf6c6d0, 0.9);
+      rg.beginPath();
+      rg.moveTo(cx - (backW - 8) / 2, topY2 + 3);
+      rg.lineTo(cx + (backW - 8) / 2, topY2 + 3);
+      rg.lineTo(cx + (rw - 8) / 2, botY2 - 3);
+      rg.lineTo(cx - (rw - 8) / 2, botY2 - 3);
+      rg.closePath(); rg.strokePath();
+
       rg.fillStyle(0xfff3e2, 0.9);
-      for (let x = cx - rw / 2 + 7; x <= cx + rw / 2 - 7; x += 9) {
-        rg.fillRect(x, cy - 2, 2, 2);
-        rg.fillRect(x, cy + 2, 2, 2);
+      for (let x = cx - backW / 2 + 6; x <= cx + backW / 2 - 6; x += 9) {
+        rg.fillRect(x, topY2 + 2, 2, 2);
+        rg.fillRect(x, botY2 - 4, 2, 2);
       }
-      rg.fillStyle(0xfff3e2, 0.75);
       for (let x = cx - rw / 2 + 3; x < cx + rw / 2 - 3; x += 4) {
-        rg.fillRect(x, cy - rh / 2 - 1, 1, 1);
-        rg.fillRect(x, cy + rh / 2, 1, 1);
+        rg.fillRect(x, topY2 - 1, 1, 1);
+        rg.fillRect(x, botY2, 1, 1);
       }
     }
   }
 
-  /** Interior del casillero: marco grueso, fondo con profundidad y balda. */
+  /** Casillero 3/4: tapa visible, lateral, interior profundo y base en el piso. */
   private drawCabinet(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
+    const fy = this.floorY();
+    const topH = 5;
+    const topY = z.y - topH;
+
+    // Cara superior azul clara.
+    g.fillStyle(METAL.light, 1).fillRect(z.x, topY, z.w, topH);
+    g.fillStyle(METAL.base, 0.9).fillRect(z.x, topY + topH - 1, z.w, 1);
+    g.fillStyle(METAL.deep, 1).fillRect(z.x, topY, z.w, 1);
+    g.lineStyle(1, METAL.dark, 0.9); g.strokeRect(z.x, topY, z.w, topH);
+
+    // Lateral derecho visible.
+    g.fillStyle(METAL.dark, 1).fillRect(z.x + z.w, topY + 1, 3, z.h + topH - 1);
+    g.fillStyle(METAL.light, 0.3).fillRect(z.x + z.w, topY + 1, 1, z.h + topH - 1);
+    g.fillStyle(METAL.deep, 1).fillRect(z.x + z.w + 2, topY + 1, 1, z.h + topH - 1);
+
+    // Interior.
     g.fillStyle(METAL.deep, 1).fillRect(z.x, z.y, z.w, z.h);
     g.fillStyle(METAL.panel, 1).fillRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
     g.fillStyle(METAL.light, 0.3).fillRect(z.x + 2, z.y + 2, 2, z.h - 4);
@@ -361,6 +530,15 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(METAL.dark, 1).fillRect(z.x + 4, sy + 2, z.w - 8, 1);
     g.fillStyle(METAL.deep, 0.35).fillRect(z.x + 4, sy + 3, z.w - 8, 2);
     g.fillStyle(METAL.deep, 0.4).fillRect(z.x + 3, z.y + z.h - 7, z.w - 6, 4);
+
+    // Base que descansa sobre el piso.
+    if (fy > z.y + z.h) {
+      const baseH = fy - (z.y + z.h);
+      g.fillStyle(METAL.dark, 1).fillRect(z.x + 2, z.y + z.h, z.w - 4, baseH);
+      g.fillStyle(METAL.deep, 1).fillRect(z.x + 2, z.y + z.h, z.w - 4, 1);
+      g.fillStyle(METAL.light, 0.3).fillRect(z.x + 4, z.y + z.h + 1, 2, Math.max(1, baseH - 2));
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.85, 4, 0x2e2a36, 0.2).setDepth(1.25);
+    }
   }
 
 
@@ -370,11 +548,7 @@ export class LevelScene extends Phaser.Scene {
     this.ensureDoorTexture(key, z.w, z.h);
     const img = this.add.image(z.x, z.y, key).setOrigin(0).setDepth(50)
       .setInteractive({ useHandCursor: true });
-    const hint = this.add.text(z.x + z.w / 2, z.y + z.h / 2 - 14, 'toca para abrir',
-      textStyle('#2f4f66', 10)).setOrigin(0.5).setDepth(51);
-    const label = this.add.text(z.x + z.w / 2, z.y + 5, z.label, textStyle('#33556f', 10))
-      .setOrigin(0.5, 0).setDepth(51.5);
-    this.doors.set(z.id, { img, hint, label, zone: z, open: false });
+    this.doors.set(z.id, { img, zone: z, open: false });
     img.on('pointerdown', () => {
       if (!this.drag.busy) {
         audio.unlock();
@@ -435,10 +609,7 @@ export class LevelScene extends Phaser.Scene {
     const d = this.doors.get(id)!;
     d.open = open;
     const apply = (t: number) => {
-      const closed = t > 0.5;
       d.img.scaleX = t;
-      d.hint.setVisible(closed);
-      d.label.setVisible(closed);
     };
     const target = open ? 0.12 : 1;
     if (animate) {

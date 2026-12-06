@@ -6,7 +6,7 @@
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 34 },
     { "id": "casillero", "type": "gabinete_interno", "label": "casillero", "x": 8, "y": 70, "w": 78, "h": 112, "door": true },
-    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 94, "y": 70, "w": 78, "h": 112 },
+    { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 94, "y": 70, "w": 78, "h": 48 },
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
   ],
   "boxes": [
