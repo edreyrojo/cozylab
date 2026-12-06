@@ -1,4 +1,4 @@
-export type ZoneType = 'mesada' | 'repisa_alta' | 'gabinete_interno' | 'gradilla' | 'escritorio_personal' | 'piso';
+export type ZoneType = 'mesada' | 'repisa_alta' | 'gabinete_interno' | 'gradilla' | 'escritorio_personal' | 'tablero' | 'piso';
 export type Material = 'vidrio' | 'plastico' | 'papel' | 'metal';
 
 export interface ZoneDef {
@@ -33,5 +33,7 @@ export interface BoxDef { id: string; x: number; y: number; items: string[]; }
 export interface EndingDef { title: string; message: string; date?: string; }
 export interface LevelDef {
   id: number; title: string; subtitle: string; ready: boolean;
+  /** Caja de mudanza de cartón (niñez/aula) o contenedor plástico de laboratorio. */
+  boxStyle?: 'carton' | 'plastico';
   zones: ZoneDef[]; boxes: BoxDef[]; items: ItemDef[]; ending: EndingDef;
 }

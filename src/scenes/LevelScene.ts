@@ -14,6 +14,7 @@ const ZSTYLE: Record<ZoneType, { fill: number; line: number }> = {
   gabinete_interno: { fill: 0xcfe3f0, line: 0x5e9bc9 },
   gradilla: { fill: 0xffffff, line: 0xffffff },
   escritorio_personal: { fill: 0xf9dfe5, line: 0xd98aa0 },
+  tablero: { fill: 0xd9a066, line: 0x7d5133 },
   piso: { fill: 0xdccfb4, line: 0xa89873 }
 };
 
@@ -52,6 +53,7 @@ export class LevelScene extends Phaser.Scene {
   private toastObj?: Phaser.GameObjects.Text;
   private dragLabel?: Phaser.GameObjects.Text;
   private progressText?: Phaser.GameObjects.Text;
+  private boxKeys = { closed: 'caja_cerrada', open: 'caja_abierta' };
   private done = false;
   private resetArmed = false;
 
@@ -136,6 +138,7 @@ export class LevelScene extends Phaser.Scene {
 
   private drawRoom(): void {
     this.drawAmbience();
+    if (this.level.id === 1) this.drawWindow();
     this.level.zones.forEach(z => this.drawZoneBase(z));
     this.level.zones.forEach(z => {
       this.drawZoneArt(z);
@@ -149,7 +152,10 @@ export class LevelScene extends Phaser.Scene {
       this.add.rectangle(z.x + 2, z.y + 2, z.w, z.h, INK, 0.08)
         .setOrigin(0).setDepth(0.8);
     }
-    this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setDepth(1);
+    // La repisa infantil es flotante: el papel tapiz se ve detrás.
+    if (!(this.level.id === 1 && z.type === 'repisa_alta')) {
+      this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setDepth(1);
+    }
   }
 
   private drawZoneArt(z: ZoneDef): void {
@@ -157,6 +163,7 @@ export class LevelScene extends Phaser.Scene {
       case 'repisa_alta': this.drawShelf(z); break;
       case 'gabinete_interno': this.drawCabinet(z); break;
       case 'escritorio_personal': this.drawDesk(z); break;
+      case 'tablero': this.drawCorkBoard(z); break;
       case 'piso': this.drawFloor(z); break;
       case 'mesada': this.drawBench(z); break;
       default: break;
@@ -191,8 +198,111 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  /** Ventana soleada del cuarto infantil, a la derecha del escritorio. */
+  private drawWindow(): void {
+    const x = 124, y = 72, w = 48, h = 96;
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(INK, 0.12).fillRect(x - 2, y - 2, w + 4, h + 4);
+    g.fillStyle(0xbee9e8, 1).fillRect(x, y, w, h);
+    g.fillStyle(0xd9f2f2, 0.75).fillRect(x + 3, y + 3, w - 6, 28);
+    g.fillStyle(0xf4d35e, 1).fillCircle(x + 34, y + 18, 5);
+    g.fillStyle(0xf4d35e, 0.2).fillCircle(x + 34, y + 18, 9);
+    g.fillStyle(0xffffff, 0.8).fillRect(x + 9, y + 17, 10, 3);
+    g.fillStyle(0xffffff, 0.8).fillRect(x + 12, y + 14, 6, 3);
+    g.fillStyle(0xffffff, 0.6).fillRect(x + 30, y + 30, 9, 2);
+
+    // Marco y cruceta.
+    g.lineStyle(3, 0xf7f3e9, 1); g.strokeRect(x, y, w, h);
+    g.lineStyle(1, 0xb5835a, 1); g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    g.fillStyle(0xf7f3e9, 1).fillRect(x + Math.floor(w / 2) - 1, y, 2, h);
+    g.fillRect(x, y + 44, w, 2);
+
+    // Cortinas interiores.
+    g.fillStyle(0xf2a6b3, 1).fillRect(x + 3, y + 3, 7, h - 6);
+    g.fillStyle(0xd98a9c, 1).fillRect(x + 9, y + 3, 1, h - 6);
+    g.fillStyle(0xf2a6b3, 1).fillRect(x + w - 10, y + 3, 7, h - 6);
+    g.fillStyle(0xd98a9c, 1).fillRect(x + w - 10, y + 3, 1, h - 6);
+
+    // Varilla y alféizar.
+    g.fillStyle(0xb5835a, 1).fillRect(x - 3, y - 3, w + 6, 2);
+    g.fillStyle(0x7d5133, 1).fillRect(x - 3, y - 3, 2, 2);
+    g.fillRect(x + w + 1, y - 3, 2, 2);
+    g.fillStyle(0x7d5133, 1).fillRect(x - 3, y + h, w + 6, 3);
+    g.fillStyle(0xdfb48c, 1).fillRect(x - 3, y + h, w + 6, 1);
+
+    // Luz cálida sobre la pared.
+    g.fillStyle(0xf4d35e, 0.06).fillRect(x + 4, y + h + 4, w - 8, 30);
+  }
+
+  /** Tablero de corcho con marco de madera, chinchetas y textura. */
+  private drawCorkBoard(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(0xdfb48c, 1).fillRect(z.x + 1, z.y + 1, z.w - 2, z.h - 2);
+    g.fillStyle(0xd9a066, 1).fillRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+    g.lineStyle(1, 0xb5835a, 0.8).strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+
+    g.fillStyle(0xb5835a, 0.45);
+    for (let yy = z.y + 7; yy < z.y + z.h - 4; yy += 4) {
+      for (let xx = z.x + 7 + (yy % 8 === 0 ? 2 : 0); xx < z.x + z.w - 4; xx += 5) {
+        g.fillRect(xx, yy, 1, 1);
+      }
+    }
+
+    const pins = [0xd85c5c, 0x5fa8d3, 0xf4d35e, 0x84c7ae];
+    for (let i = 0; i < 4; i++) {
+      const px = z.x + 9 + i * 9, py = z.y + 7 + (i % 2) * 4;
+      g.fillStyle(0xffffff, 1).fillRect(px, py, 2, 2);
+      g.fillStyle(pins[i], 1).fillRect(px + 1, py + 1, 1, 1);
+    }
+  }
+
+  /** Repisa pintada del cuarto infantil: estante flotante mint con canto terracota. */
+  private drawChildShelf(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const backY = z.y + z.h - 16;
+    const frontY = z.y + z.h - 8;
+    const inset = 4;
+
+    g.fillStyle(0x7d5133, 0.1).fillRect(z.x + 2, z.y + z.h - 3, z.w - 4, 4);
+
+    // Plano superior pintado.
+    g.fillStyle(0xa9e0c9, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, backY);
+    g.lineTo(z.x + z.w - inset, backY);
+    g.lineTo(z.x + z.w, frontY);
+    g.lineTo(z.x, frontY);
+    g.closePath(); g.fillPath();
+    g.lineStyle(1, 0x84c7ae, 0.7);
+    for (let i = 1; i <= 2; i++) {
+      const t = i / 3;
+      const yy = backY + (frontY - backY) * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x5e9b84, 0.9);
+    g.beginPath(); g.moveTo(z.x + inset, backY); g.lineTo(z.x, frontY); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, backY); g.lineTo(z.x + z.w, frontY); g.strokePath();
+    g.fillStyle(0x5e9b84, 1).fillTriangle(z.x, backY, z.x + inset, backY, z.x, frontY);
+    g.fillStyle(0x5e9b84, 1).fillTriangle(z.x + z.w, backY, z.x + z.w - inset, backY, z.x + z.w, frontY);
+
+    // Canto frontal terracota con una línea amarilla.
+    g.fillStyle(0xd98a6c, 1).fillRect(z.x, frontY, z.w, z.y + z.h - frontY);
+    g.fillStyle(0xf4d35e, 1).fillRect(z.x + 4, frontY + 2, z.w - 8, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y + z.h - 1, z.w, 1);
+
+    for (let x = z.x + 12; x < z.x + z.w - 8; x += 28) {
+      const by = z.y + z.h;
+      g.fillStyle(0x7d5133, 1).fillRect(x, by, 2, 6);
+      g.fillStyle(0xb5835a, 1).fillRect(x + 2, by, 4, 2);
+      g.fillStyle(0x7d5133, 1).fillRect(x + 2, by + 2, 2, 4);
+    }
+  }
+
   /** Repisa alta en 3/4: plano superior claro, canto medio y soportes oscuros. */
   private drawShelf(z: ZoneDef): void {
+    if (this.level.id === 1) { this.drawChildShelf(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     // Fondo panelado de la pared.
     g.fillStyle(0xf3e2c8, 0.96).fillRect(z.x, z.y, z.w, z.h);
@@ -324,8 +434,66 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  /** Escritorio infantil: madera clara, cajón lateral y patas al piso. */
+  private drawChildDesk(z: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.3);
+    const fy = this.floorY();
+    const inset = 4;
+    const topBottom = z.y + z.h;
+    const frontH = 16;
+    const frontBottom = topBottom + frontH;
+
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, z.y, z.w, z.h);
+    g.fillStyle(0xdfb48c, 1);
+    g.beginPath();
+    g.moveTo(z.x + inset, z.y);
+    g.lineTo(z.x + z.w - inset, z.y);
+    g.lineTo(z.x + z.w, topBottom);
+    g.lineTo(z.x, topBottom);
+    g.closePath(); g.fillPath();
+
+    g.lineStyle(1, 0xb5835a, 0.45);
+    for (let i = 1; i <= 3; i++) {
+      const t = i / 4;
+      const yy = z.y + z.h * t;
+      const pad = inset * (1 - t) + 5;
+      g.beginPath(); g.moveTo(z.x + pad, yy); g.lineTo(z.x + z.w - pad, yy); g.strokePath();
+    }
+    g.lineStyle(1, 0x7d5133, 0.85);
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x + z.w - inset, z.y); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + inset, z.y); g.lineTo(z.x, topBottom); g.strokePath();
+    g.beginPath(); g.moveTo(z.x + z.w - inset, z.y); g.lineTo(z.x + z.w, topBottom); g.strokePath();
+
+    // Frente y cajón lateral derecho.
+    g.fillStyle(0xb5835a, 1).fillRect(z.x, topBottom, z.w, frontH);
+    g.fillStyle(0xdfb48c, 1).fillRect(z.x, topBottom, z.w, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(z.x, frontBottom - 1, z.w, 1);
+    const dw = 30, dx = z.x + z.w - dw - 8, dy = topBottom + 3, dh = frontH - 6;
+    g.fillStyle(0xc99a6b, 1).fillRect(dx, dy, dw, dh);
+    g.fillStyle(0xdfb48c, 1).fillRect(dx, dy, dw, 1);
+    g.fillStyle(0x7d5133, 0.7).fillRect(dx, dy + dh - 1, dw, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(dx + Math.floor(dw / 2) - 4, dy + Math.floor(dh / 2), 8, 1);
+    g.fillStyle(0xf4d35e, 1).fillRect(dx + 4, dy + 2, 2, 2); // estrellita pintada
+
+    const legW = 7;
+    if (fy > frontBottom) {
+      g.fillStyle(0x7d5133, 0.3).fillRect(z.x + legW + 4, frontBottom, z.w - 2 * legW - 8, fy - frontBottom);
+      const leg = (x: number) => {
+        g.fillStyle(0x9b6b45, 1).fillRect(x, frontBottom, legW, fy - frontBottom);
+        g.fillStyle(0xdfb48c, 0.5).fillRect(x, frontBottom, 1, fy - frontBottom);
+        g.fillStyle(0x7d5133, 0.85).fillRect(x + legW - 1, frontBottom, 1, fy - frontBottom);
+      };
+      leg(z.x + 4);
+      leg(z.x + z.w - legW - 4);
+      g.fillStyle(0xb5835a, 1).fillRect(z.x + legW + 5, fy - 3, z.w - 2 * legW - 10, 3);
+      g.fillStyle(0x7d5133, 1).fillRect(z.x + legW + 5, fy - 1, z.w - 2 * legW - 10, 1);
+      this.add.rectangle(z.x + z.w / 2, fy + 1, z.w * 0.8, 4, 0x2e2a36, 0.18).setDepth(1.25);
+    }
+  }
+
   /** Escritorio 3/4: tablero escorzado, frente grueso, cajón y patas al piso. */
   private drawDesk(z: ZoneDef): void {
+    if (this.level.id === 1) { this.drawChildDesk(z); return; }
     const g = this.add.graphics().setDepth(1.3);
     const fy = this.floorY();
     const inset = 4;
@@ -418,13 +586,17 @@ export class LevelScene extends Phaser.Scene {
   /** Suelo 3/4: tablones con juntas convergentes, zócalo y alfombra. */
   private drawFloor(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.2);
+    const child = this.level.id === 1;
+    const a = child ? 0xdfb48c : FLOOR.a;
+    const b = child ? 0xd2a577 : FLOOR.b;
+    const seam = child ? 0x9b6b45 : FLOOR.seam;
     const floorTop = z.y + 5;
     const rows = Math.ceil((z.h - 5) / 6);
     for (let row = 0; row < rows; row++) {
       const y = floorTop + row * 6;
       const h = Math.min(6, z.y + z.h - y);
-      g.fillStyle(row % 2 ? FLOOR.a : FLOOR.b, 1).fillRect(z.x, y, z.w, h);
-      g.fillStyle(FLOOR.seam, 0.45).fillRect(z.x, y + h - 1, z.w, 1);
+      g.fillStyle(row % 2 ? a : b, 1).fillRect(z.x, y, z.w, h);
+      g.fillStyle(seam, 0.45).fillRect(z.x, y + h - 1, z.w, 1);
       g.fillStyle(0xb9a57c, 0.4).fillRect(z.x + 6 + (row % 3) * 11, y + 2, 9, 1);
     }
 
@@ -434,15 +606,15 @@ export class LevelScene extends Phaser.Scene {
       const t = i / 9;
       const xTop = z.x + z.w * (0.08 + t * 0.84);
       const xBot = z.x + z.w * t;
-      g.lineStyle(1, FLOOR.seam, 0.35);
+      g.lineStyle(1, seam, 0.35);
       g.beginPath(); g.moveTo(xTop, topY); g.lineTo(xBot, botY); g.strokePath();
     }
     g.fillStyle(FLOOR.baseLight, 0.35).fillRect(z.x, z.y + z.h - 1, z.w, 1);
 
     // Zócalo y sombra marcada pared-suelo.
-    g.fillStyle(FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
-    g.fillStyle(FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
-    g.fillStyle(FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
+    g.fillStyle(child ? 0x7d5133 : FLOOR.baseDark, 1).fillRect(z.x, z.y, z.w, 2);
+    g.fillStyle(child ? 0xdfb48c : FLOOR.baseLight, 1).fillRect(z.x, z.y + 2, z.w, 2);
+    g.fillStyle(child ? 0x7d5133 : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
     g.fillStyle(INK, 0.16).fillRect(z.x, z.y + 5, z.w, 4);
 
     if (z.h >= 20) {
@@ -630,27 +802,33 @@ export class LevelScene extends Phaser.Scene {
     this.add.rectangle(0, 258, GAME_W, 62, COLORS.panel).setOrigin(0).setDepth(1);
     this.add.rectangle(0, 258, GAME_W, 1, COLORS.ink, 0.4).setOrigin(0).setDepth(2);
     this.trayHint = this.add.text(GAME_W / 2, 288, '', { ...textStyle('#4b4453', 10), align: 'center' }).setOrigin(0.5).setDepth(3);
+    this.boxKeys = this.level.boxStyle === 'plastico'
+      ? { closed: 'caja_plastico_cerrada', open: 'caja_plastico_abierta' }
+      : { closed: 'caja_cerrada', open: 'caja_abierta' };
     this.level.boxes.forEach(b => {
-      const img = this.add.image(b.x, b.y, 'caja_cerrada').setDepth(5).setInteractive({ useHandCursor: true });
+      const img = this.add.image(b.x, b.y, this.boxKeys.closed).setDepth(5).setInteractive({ useHandCursor: true });
       img.on('pointerdown', () => this.openBox(b.id));
-      const label = this.add.text(b.x, b.y + 11, '', textStyle('#4b4453', 10)).setOrigin(0.5, 0).setDepth(5);
+      const label = this.add.text(b.x, b.y + 12, '', textStyle('#4b4453', 10)).setOrigin(0.5, 0).setDepth(5);
       this.boxes.set(b.id, { img, label });
     });
   }
 
   private drawHud(): void {
     this.add.rectangle(0, 0, GAME_W, 18, COLORS.mint).setOrigin(0).setDepth(60);
-    const btn = (x: number, label: string, fn: () => void, ox = 0) => {
-      const t = this.add.text(x, 9, label, { ...textStyle('#4b4453', 10, true), padding: { x: 4, y: 2 } })
-        .setOrigin(ox, 0.5).setDepth(61).setInteractive({ useHandCursor: true });
-      t.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); fn(); } });
-      return t;
+    const icon = (key: string, x: number, fn: () => void) => {
+      const img = this.add.image(x, 9, key).setDepth(61).setInteractive({ useHandCursor: true });
+      img.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); fn(); } });
+      return img;
     };
-    btn(2, '< Menu', () => this.scene.start('Menu'));
+    icon('hud_menu', 10, () => this.scene.start('Menu'));
     this.progressText = this.add.text(GAME_W / 2, 9, `Nivel ${this.level.id}`, textStyle('#4b4453', 10))
       .setOrigin(0.5).setDepth(61);
-    const snd = btn(GAME_W - 2, audio.muted ? 'MUDO' : 'SON', () => { audio.muted = !audio.muted; snd.setText(audio.muted ? 'MUDO' : 'SON'); }, 1);
-    btn(GAME_W - 38, 'R', () => this.resetLevel(), 1);
+    const snd = icon('hud_sound_on', 170, () => {
+      audio.muted = !audio.muted;
+      snd.setTexture(audio.muted ? 'hud_sound_off' : 'hud_sound_on');
+    });
+    snd.setTexture(audio.muted ? 'hud_sound_off' : 'hud_sound_on');
+    icon('hud_reset', 146, () => this.resetLevel());
   }
 
   private updateProgress(): void {
@@ -690,7 +868,7 @@ export class LevelScene extends Phaser.Scene {
     this.level.boxes.forEach(b => {
       const o = this.boxes.get(b.id)!;
       const n = this.remaining.get(b.id)!.length;
-      o.img.setTexture(b.id === this.curBox && n > 0 ? 'caja_abierta' : 'caja_cerrada').setAlpha(n ? 1 : 0.45);
+      o.img.setTexture(b.id === this.curBox && n > 0 ? this.boxKeys.open : this.boxKeys.closed).setAlpha(n ? 1 : 0.45);
       o.label.setText(n ? `${n} ${n === 1 ? 'objeto' : 'objetos'}` : 'vacía');
     });
   }

@@ -3,6 +3,7 @@
   "title": "La mesada de maestría",
   "subtitle": "Investigación · tu etapa actual",
   "ready": true,
+  "boxStyle": "plastico",
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa de reactivos", "x": 8, "y": 28, "w": 164, "h": 32 },
     { "id": "mesada", "type": "mesada", "label": "mesada de trabajo", "x": 8, "y": 66, "w": 164, "h": 34 },

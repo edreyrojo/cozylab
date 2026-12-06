@@ -3,6 +3,7 @@
   "title": "Tu propio laboratorio",
   "subtitle": "El futuro que construiste",
   "ready": true,
+  "boxStyle": "plastico",
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa de recuerdos", "x": 8, "y": 28, "w": 164, "h": 32 },
     { "id": "mesada", "type": "mesada", "label": "tu mesada", "x": 8, "y": 66, "w": 164, "h": 34 },

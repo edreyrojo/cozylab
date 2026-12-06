@@ -16,7 +16,12 @@ export const ASSET_KEYS: string[] = [
   // Historia: de la lupa al microscopio
   'lupa', 'frasco', 'microscopio_juguete', 'libro_animales', 'audifonos', 'botella',
   'sellos', 'maqueta_adn', 'pipeta_set', 'puntas', 'petri', 'vortex', 'hielera',
-  'cronometro', 'laptop', 'microscopio', 'incubadora', 'tesis', 'placa', 'plantita'
+  'cronometro', 'laptop', 'microscopio', 'incubadora', 'tesis', 'placa', 'plantita',
+  // Nivel 1: rincón de la infancia
+  'frasco_hojas', 'frasco_piedras', 'vaso_crayones', 'dibujo_celula', 'lampara_noche',
+  // UI global y cajas de laboratorio
+  'caja_plastico_cerrada', 'caja_plastico_abierta',
+  'hud_menu', 'hud_reset', 'hud_sound_on', 'hud_sound_off'
 ];
 
 export const spritePath = (key: string): string => `assets/sprites/${key}.png`;

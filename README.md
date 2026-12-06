@@ -107,8 +107,11 @@ Cada nivel vive en `src/data/levels/levelN.json` y se carga automáticamente.
 La estructura está tipada en `src/types/level.ts`.
 
 - `zones`: superficies donde se puede soltar algo (`mesada`, `repisa_alta`,
-  `gabinete_interno`, `gradilla`, `escritorio_personal`, `piso`). Una zona con
-  `"door": true` empieza cerrada y se abre tocándola.
+  `gabinete_interno`, `gradilla`, `escritorio_personal`, `tablero`, `piso`). Una
+  zona con `"door": true` empieza cerrada y se abre tocándola. `tablero` es el
+  corcho del cuarto infantil.
+- `boxStyle`: `carton` (niñez/aula) o `plastico` (niveles 4–5) para cambiar el
+  aspecto de las cajas de la bandeja.
 - `boxes`: cajas de la bandeja. Cada caja lista los `id` de los objetos que
   contiene.
 - `items`: definición de cada objeto. `valid` son los tipos de zona aceptados;
@@ -137,6 +140,18 @@ Ahora mismo el juego usa placeholders pixel art generados en
 4. Pon `USE_REAL_SPRITES = true`.
 
 Si falta un PNG, se usa el placeholder de esa clave automáticamente.
+
+### Set visual del Nivel 1 (vertical slice)
+
+El Nivel 1 ya usa el set de la infancia: ventana con cortina y sol, escritorio
+infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
+los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `vaso_crayones`,
+`dibujo_celula` y `lampara_noche`. Los niveles 4–5 usan contenedores plásticos.
+El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
+`hud_sound_off`).
+
+Los niveles 2–5 conservan por ahora los sets de laboratorio/aula; la idea es
+aplicar el mismo pipeline de escenografía nueva capítulo por capítulo.
 
 ### Textos y notas
 
