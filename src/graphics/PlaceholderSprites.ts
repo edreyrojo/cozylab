@@ -188,6 +188,14 @@ const MAPS: Record<string, string[]> = {
   minicentrifuga: [
     '............', '...kkkkkk...', '..kbbbbbbk..', '..kbwwwwbk..', '..kbwyywbk..',
     '..kbwwwwbk..', '..kbbbbbbk..', '..kkkkkkkk..', '..kEkkkkEk..', '...kkkkkk...',
+    '............', '............'],
+  espectrofotometro: [
+    '............', '..kkkkkkkk..', '..kmmmmmmk..', '..kmwyywmk..', '..kmwwwwmk..',
+    '..kmmmmmmk..', '..kkkkkkkk..', '..kEkkkkEk..', '..kkkkkkkk..', '............',
+    '............', '............'],
+  carta_final: [
+    '............', '.kkkkkkkkkk.', '.kwwwwwwwwk.', '.kwwwwwwwwk.', '.kkkkwwkkkk.',
+    '.kwwwppwwwk.', '.kwwwppwwwk.', '.kwwwwwwwwk.', '.kkkkkkkkkk.', '............',
     '............', '............']
 };
 

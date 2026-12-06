@@ -108,8 +108,9 @@ La estructura está tipada en `src/types/level.ts`.
 
 - `zones`: superficies donde se puede soltar algo (`mesada`, `repisa_alta`,
   `gabinete_interno`, `gradilla`, `escritorio_personal`, `tablero`, `pizarron`,
-  `piso`). Una zona con `"door": true` empieza cerrada y se abre tocándola.
-  `tablero` es el corcho del cuarto infantil y `pizarron` la repisa del pizarrón.
+  `vitrina`, `piso`). Una zona con `"door": true` empieza cerrada y se abre
+  tocándola. `tablero` es el corcho del cuarto infantil, `pizarron` la repisa del
+  pizarrón y `vitrina` la vitrina de logros del laboratorio final.
 - `boxStyle`: `carton` (niñez/aula) o `plastico` (niveles 4–5) para cambiar el
   aspecto de las cajas de la bandeja.
 - `boxes`: cajas de la bandeja. Cada caja lista los `id` de los objetos que
@@ -141,7 +142,7 @@ Ahora mismo el juego usa placeholders pixel art generados en
 
 Si falta un PNG, se usa el placeholder de esa clave automáticamente.
 
-### Sets visuales de los Niveles 1, 2, 3 y 4
+### Sets visuales de los Niveles 1 a 5
 
 El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
@@ -164,11 +165,12 @@ experimental con zona delimitada de bioseguridad, repisa metálica de reactivos,
 área limpia y escritorio de tesis. Añade el tablero personal para la foto y los
 post-its y la `minicentrifuga`. Las cajas son contenedores plásticos.
 
+El Nivel 5 usa el set del laboratorio propio: pared luminosa, ventanal con
+plantas, mesada principal con gabinetes, vitrina de logros y escritorio para la
+carta final. Añade `espectrofotometro` y `carta_final`.
+
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).
-
-El Nivel 5 conserva por ahora su set; la idea es aplicarle el mismo pipeline de
-escenografía nueva.
 
 ### Textos y notas
 

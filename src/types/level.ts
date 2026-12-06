@@ -1,4 +1,4 @@
-export type ZoneType = 'mesada' | 'repisa_alta' | 'gabinete_interno' | 'gradilla' | 'escritorio_personal' | 'tablero' | 'pizarron' | 'piso';
+export type ZoneType = 'mesada' | 'repisa_alta' | 'gabinete_interno' | 'gradilla' | 'escritorio_personal' | 'tablero' | 'pizarron' | 'vitrina' | 'piso';
 export type Material = 'vidrio' | 'plastico' | 'papel' | 'metal';
 
 export interface ZoneDef {
