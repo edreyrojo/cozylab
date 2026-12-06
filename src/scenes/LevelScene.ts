@@ -16,7 +16,6 @@ const ZSTYLE: Record<ZoneType, { fill: number; line: number }> = {
   escritorio_personal: { fill: 0xf9dfe5, line: 0xd98aa0 },
   piso: { fill: 0xdccfb4, line: 0xa89873 }
 };
-const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 
 interface Placed {
   uid: string; def: ItemDef; img: Phaser.GameObjects.Image; ok: boolean;
@@ -135,7 +134,7 @@ export class LevelScene extends Phaser.Scene {
     this.level.zones.forEach(z => {
       const s = ZSTYLE[z.type];
       this.add.rectangle(z.x, z.y, z.w, z.h, s.fill).setOrigin(0).setStrokeStyle(1, s.line).setDepth(1);
-      this.add.text(z.x + 3, z.y + 2, z.label, textStyle(hex(s.line), 7)).setDepth(2);
+      this.add.text(z.x + 3, z.y + 2, z.label, textStyle('#4b4453', 10)).setDepth(2);
       if (z.door) this.makeDoor(z);
     });
     this.drawSurfaceDetails();
@@ -211,8 +210,8 @@ export class LevelScene extends Phaser.Scene {
     const inset = this.add.rectangle(z.x + z.w / 2, z.y + z.h / 2, z.w - 10, z.h - 10, 0x9cc7e8, 0.35)
       .setStrokeStyle(1, 0x6f9cbb, 0.65).setDepth(50.2);
     const knob = this.add.rectangle(z.x + z.w - 8, z.y + z.h / 2, 3, 8, COLORS.cream).setDepth(51);
-    const hint = this.add.text(z.x + z.w / 2, z.y + z.h / 2 - 14, 'toca para abrir', textStyle('#fffaf0', 7)).setOrigin(0.5).setDepth(51);
-    const label = this.add.text(z.x + 3, z.y + 2, z.label, textStyle('#33556f', 7)).setDepth(51.5);
+    const hint = this.add.text(z.x + z.w / 2, z.y + z.h / 2 - 14, 'toca para abrir', textStyle('#fffaf0', 10)).setOrigin(0.5).setDepth(51);
+    const label = this.add.text(z.x + 3, z.y + 2, z.label, textStyle('#33556f', 10)).setDepth(51.5);
     this.doors.set(z.id, { rect, inset, knob, hint, label, zone: z, open: false });
     rect.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); this.setDoor(z.id, !this.doors.get(z.id)!.open, true); this.save(); } });
   }
@@ -243,11 +242,11 @@ export class LevelScene extends Phaser.Scene {
   private drawBoxes(): void {
     this.add.rectangle(0, 258, GAME_W, 62, COLORS.panel).setOrigin(0).setDepth(1);
     this.add.rectangle(0, 258, GAME_W, 1, COLORS.ink, 0.4).setOrigin(0).setDepth(2);
-    this.trayHint = this.add.text(GAME_W / 2, 288, '', { ...textStyle('#4b4453', 8), align: 'center' }).setOrigin(0.5).setDepth(3);
+    this.trayHint = this.add.text(GAME_W / 2, 288, '', { ...textStyle('#4b4453', 10), align: 'center' }).setOrigin(0.5).setDepth(3);
     this.level.boxes.forEach(b => {
       const img = this.add.image(b.x, b.y, 'caja_cerrada').setDepth(5).setInteractive({ useHandCursor: true });
       img.on('pointerdown', () => this.openBox(b.id));
-      const label = this.add.text(b.x, b.y + 12, '', textStyle('#4b4453', 7)).setOrigin(0.5, 0).setDepth(5);
+      const label = this.add.text(b.x, b.y + 11, '', textStyle('#4b4453', 10)).setOrigin(0.5, 0).setDepth(5);
       this.boxes.set(b.id, { img, label });
     });
   }
@@ -255,13 +254,13 @@ export class LevelScene extends Phaser.Scene {
   private drawHud(): void {
     this.add.rectangle(0, 0, GAME_W, 18, COLORS.mint).setOrigin(0).setDepth(60);
     const btn = (x: number, label: string, fn: () => void, ox = 0) => {
-      const t = this.add.text(x, 9, label, { ...textStyle('#4b4453', 8, true), padding: { x: 4, y: 4 } })
+      const t = this.add.text(x, 9, label, { ...textStyle('#4b4453', 10, true), padding: { x: 4, y: 2 } })
         .setOrigin(ox, 0.5).setDepth(61).setInteractive({ useHandCursor: true });
       t.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); fn(); } });
       return t;
     };
     btn(2, '< Menu', () => this.scene.start('Menu'));
-    this.progressText = this.add.text(GAME_W / 2, 9, `Nivel ${this.level.id}`, textStyle('#4b4453', 8))
+    this.progressText = this.add.text(GAME_W / 2, 9, `Nivel ${this.level.id}`, textStyle('#4b4453', 10))
       .setOrigin(0.5).setDepth(61);
     const snd = btn(GAME_W - 2, audio.muted ? 'MUDO' : 'SON', () => { audio.muted = !audio.muted; snd.setText(audio.muted ? 'MUDO' : 'SON'); }, 1);
     btn(GAME_W - 38, 'R', () => this.resetLevel(), 1);
@@ -276,15 +275,15 @@ export class LevelScene extends Phaser.Scene {
 
   private toast(msg: string, ms = 2300, bg = '#4b4453'): void {
     if (this.toastObj) { this.tweens.killTweensOf(this.toastObj); this.toastObj.destroy(); }
-    const t = this.add.text(GAME_W / 2, 34, msg, { ...textStyle('#fffaf0', 8), align: 'center', wordWrap: { width: 146 }, backgroundColor: bg, padding: { x: 4, y: 3 } })
+    const t = this.add.text(GAME_W / 2, 34, msg, { ...textStyle('#fffaf0', 10), align: 'center', wordWrap: { width: 150 }, backgroundColor: bg, padding: { x: 5, y: 4 } })
       .setOrigin(0.5, 0).setDepth(200);
     this.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 300, onComplete: () => t.destroy() });
     this.toastObj = t;
   }
 
   private floatMsg(x: number, y: number, msg: string): void {
-    const t = this.add.text(Phaser.Math.Clamp(x, 66, 114), Math.max(y - 26, 40), msg,
-      { ...textStyle('#fffaf0', 7), align: 'center', wordWrap: { width: 112 }, backgroundColor: '#d98aa0', padding: { x: 4, y: 3 } })
+    const t = this.add.text(Phaser.Math.Clamp(x, 70, 110), Math.max(y - 26, 42), msg,
+      { ...textStyle('#fffaf0', 10), align: 'center', wordWrap: { width: 132 }, backgroundColor: '#d98aa0', padding: { x: 5, y: 4 } })
       .setOrigin(0.5).setDepth(210);
     this.tweens.add({ targets: t, y: t.y - 14, duration: 2600, ease: 'Sine.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, delay: 2300, duration: 600, onComplete: () => t.destroy() });
@@ -347,7 +346,7 @@ export class LevelScene extends Phaser.Scene {
   private showDragLabel(def: ItemDef, x = this.input.activePointer.x, y = this.input.activePointer.y): void {
     this.dragLabel?.destroy();
     this.dragLabel = this.add.text(0, 0, def.name, {
-      ...textStyle('#4b4453', 8), backgroundColor: '#fff8e7ee', padding: { x: 3, y: 2 }
+      ...textStyle('#4b4453', 10), backgroundColor: '#fff8e7ee', padding: { x: 4, y: 2 }
     }).setOrigin(0.5, 1).setDepth(102);
     this.moveDragLabel(x, y);
   }

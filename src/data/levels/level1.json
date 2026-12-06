@@ -1,7 +1,7 @@
 {
   "id": 1,
   "title": "Tu primer casillero",
-  "subtitle": "Tu primer día en el laboratorio",
+  "subtitle": "Día 1 en el laboratorio",
   "ready": true,
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 34 },
@@ -35,7 +35,7 @@
   ],
   "ending": {
     "title": "Nota de laboratorio #1",
-    "message": "Hipótesis: contigo hasta lo cotidiano se vuelve especial. Resultado: confirmado.",
+    "message": "Hipótesis: contigo todo encaja. Resultado: confirmado.",
     "date": "Con todo mi cariño"
   }
 }

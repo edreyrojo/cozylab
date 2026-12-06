@@ -1,7 +1,7 @@
 {
   "id": 2,
   "title": "Mesada de Química",
-  "subtitle": "Vidrio, reactivos y mucho cuidado",
+  "subtitle": "Vidrio y reactivos",
   "ready": true,
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa alta", "x": 8, "y": 28, "w": 164, "h": 32 },

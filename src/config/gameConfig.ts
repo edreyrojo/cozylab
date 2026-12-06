@@ -12,7 +12,7 @@ export const COLORS = {
 
 export const PIXEL_FONT = '"VT323", "Courier New", Courier, monospace';
 
-export function textStyle(color = '#4b4453', size = 9, bold = false): Phaser.Types.GameObjects.Text.TextStyle {
+export function textStyle(color = '#4b4453', size = 10, bold = false): Phaser.Types.GameObjects.Text.TextStyle {
   return {
     fontFamily: PIXEL_FONT,
     fontSize: `${size}px`,

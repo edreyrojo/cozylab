@@ -21,16 +21,16 @@ export class PolaroidModalScene extends Phaser.Scene {
     parts.push(this.add.rectangle(cx, 117, 112, 36, COLORS.mint));
     const stars = L.items.filter(i => i.message);
     stars.forEach((it, i) => parts.push(this.add.image(cx + (i - (stars.length - 1) / 2) * 34, 102, it.sprite).setScale(3)));
-    parts.push(this.add.text(cx, 147, L.ending.title, textStyle('#4b4453', 9, true)).setOrigin(0.5, 0));
-    parts.push(this.add.text(cx, 162, L.ending.message, {
-      ...textStyle('#4b4453', 8), wordWrap: { width: 112 }, align: 'center', lineSpacing: 2
+    parts.push(this.add.text(cx, 147, L.ending.title, textStyle('#4b4453', 10, true)).setOrigin(0.5, 0));
+    parts.push(this.add.text(cx, 163, L.ending.message, {
+      ...textStyle('#4b4453', 10), wordWrap: { width: 122 }, align: 'center', lineSpacing: 2
     }).setOrigin(0.5, 0));
-    if (L.ending.date) parts.push(this.add.text(cx, 213, L.ending.date, textStyle('#d98aa0', 8)).setOrigin(0.5, 0));
+    if (L.ending.date) parts.push(this.add.text(cx, 215, L.ending.date, textStyle('#d98aa0', 9)).setOrigin(0.5, 0));
     this.tweens.add({ targets: parts, alpha: { from: 0, to: 1 }, duration: 350 });
 
     const btn = (y: number, label: string, fn: () => void) => {
       const r = this.add.rectangle(cx, y, 124, 22, COLORS.mint).setStrokeStyle(1, COLORS.ink).setInteractive({ useHandCursor: true });
-      this.add.text(cx, y, label, textStyle('#4b4453', 10, true)).setOrigin(0.5);
+      this.add.text(cx, y, label, textStyle('#4b4453', 11, true)).setOrigin(0.5);
       r.on('pointerdown', () => { audio.unlock(); audio.place('papel'); fn(); });
     };
 
@@ -39,7 +39,7 @@ export class PolaroidModalScene extends Phaser.Scene {
       btn(252, 'Siguiente nivel', () => { this.scene.start('Level', { levelId: next.id }); });
       this.input.keyboard?.on('keydown-ENTER', () => this.scene.start('Level', { levelId: next.id }));
     } else {
-      this.add.text(cx, 252, 'Más niveles, próximamente', textStyle('#f6efdc', 8)).setOrigin(0.5);
+      this.add.text(cx, 252, 'Más niveles, próximamente', textStyle('#f6efdc', 9)).setOrigin(0.5);
     }
     btn(278, 'Menú', goMenu);
     this.input.keyboard?.on('keydown-ESC', goMenu);
