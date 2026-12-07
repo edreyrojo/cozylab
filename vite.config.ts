@@ -35,7 +35,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,json,webmanifest,ttf,woff,woff2,svg,webp}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        cleanupOutdatedCaches: true
+        cleanupOutdatedCaches: true,
+        // Sin esto, la app instalada abre offline en "/" y el precache solo
+        // conoce "/index.html": el navegador termina mostrando un error.
+        navigateFallback: 'index.html'
       }
     })
   ]

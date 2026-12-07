@@ -52,10 +52,12 @@ celular, abre la URL de red desde el teléfono estando en la misma Wi-Fi.
 Otros comandos:
 
 ```bash
-npm run build      # comprueba tipos y genera dist/
-npm run preview    # sirve dist/ para probar la build
-npm run typecheck  # solo TypeScript
-npm run sprites    # regenera los PNG base de public/assets/sprites/
+npm run build         # comprueba tipos y genera dist/
+npm run preview       # sirve dist/ para probar la build
+npm run typecheck     # solo TypeScript
+npm run sprites       # crea solo los PNG que falten
+npm run sprites:force # regenera todos los PNG base (sobrescribe arte)
+npm run sprites:check # valida que no falte ningún PNG (CI)
 ```
 
 ## Desplegar en GitHub + Vercel
@@ -138,25 +140,30 @@ aparezca en varias cajas.
 
 El juego carga PNG desde `public/assets/sprites/<clave>.png`. Los PNG base se
 generan desde los mapas de píxeles de `src/graphics/spriteMaps.json` y el script
-de cajas e iconos del HUD:
+de cajas e iconos del HUD.
 
 ```bash
-npm run sprites
+npm run sprites        # crea solo los que falten; conserva tu arte
+npm run sprites:check  # valida que no falte ninguno (lo usa el CI)
+npm run sprites:force  # regenera todo; úsalo solo para volver a los placeholders
 ```
 
-Eso exporta todos los sprites a 1x (sin escalar). Para usar tu arte de Aseprite:
+Para usar tu arte de Aseprite:
 
 1. Exporta cada sprite a **1x**, idealmente 12x12 a 16x16, con fondo
    transparente.
-2. Reemplaza el PNG conservando la misma clave.
+2. Reemplaza el PNG conservando la misma clave. `npm run sprites` no vuelve a
+   tocar los archivos que ya existen.
 3. Si añades una clave nueva, agrégala a `ASSET_KEYS` en
-   `src/config/AssetManifest.ts` y a `spriteMaps.json` (o deja que el
-   placeholder procedural la genere).
+   `src/config/AssetManifest.ts` y crea su mapa en `spriteMaps.json` (o su
+   dibujo en el script). Después ejecuta `npm run sprites` para generar solo
+   ese PNG.
 4. `USE_REAL_SPRITES` ya está activo; no hay que tocar código.
 
 Si falta un PNG, `PlaceholderSprites.ts` genera la textura de respaldo en
 runtime. `scripts/export-sprites.mjs` también dibuja las cajas de cartón y
-plástico y los iconos de 16×16 del HUD.
+plástico y los iconos de 16×16 del HUD. El CI ejecuta `npm run sprites:check`
+para avisar si falta alguna clave, sin sobrescribir arte personalizado.
 
 ### Sets visuales de los Niveles 1 a 5
 

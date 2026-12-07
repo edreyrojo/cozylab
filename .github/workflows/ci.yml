@@ -15,7 +15,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Los PNG se versionan: si alguien edita spriteMaps.json debe regenerarlos.
-      - run: npm run sprites
-      - run: test -z "$(git status --porcelain -- public/assets/sprites)"
+      # Valida que todas las claves tengan PNG sin sobrescribir arte final.
+      - run: npm run sprites:check
       - run: npm run build

@@ -10,7 +10,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "sprites": "node scripts/export-sprites.mjs"
+    "sprites": "node scripts/export-sprites.mjs",
+    "sprites:force": "node scripts/export-sprites.mjs --force",
+    "sprites:check": "node scripts/export-sprites.mjs --check"
   },
   "dependencies": { "phaser": "^3.80.1" },
   "devDependencies": {

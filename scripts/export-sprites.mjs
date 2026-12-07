@@ -6,7 +6,10 @@
  * depender de texturas generadas en runtime y puedes reemplazar cualquier PNG
  * por tu arte de Aseprite sin tocar código.
  *
- * Uso: npm run sprites
+ * Uso:
+ *   npm run sprites        crea solo los PNG que falten
+ *   npm run sprites:force  regenera todos (sobrescribe arte personalizado)
+ *   npm run sprites:check  verifica que no falte ninguno (CI)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -174,6 +177,16 @@ function encodePng(buf) {
 }
 
 // ---------- Exportación ----------
+const flags = new Set(process.argv.slice(2));
+const force = flags.has('--force');
+const check = flags.has('--check');
+const unknown = [...flags].filter(f => f !== '--force' && f !== '--check');
+if (unknown.length) {
+  console.error(`Flags no reconocidos: ${unknown.join(', ')}`);
+  console.error('Uso: node scripts/export-sprites.mjs [--force|--check]');
+  process.exit(1);
+}
+
 fs.mkdirSync(outDir, { recursive: true });
 
 const sprites = new Map();
@@ -184,11 +197,49 @@ sprites.set('caja_plastico_cerrada', plasticBox(false));
 sprites.set('caja_plastico_abierta', plasticBox(true));
 Object.entries(hudIcons()).forEach(([key, buf]) => sprites.set(key, buf));
 
-let bytes = 0;
-for (const [key, buf] of sprites) {
-  const png = encodePng(buf);
-  fs.writeFileSync(path.join(outDir, `${key}.png`), png);
-  bytes += png.length;
+// ASSET_KEYS es lo que precarga el juego. Debe coincidir exactamente con lo
+// que este script puede generar, o el fallback procedural no cubriría la clave.
+const manifestText = fs.readFileSync(path.join(root, 'src', 'config', 'AssetManifest.ts'), 'utf8');
+const keysBlock = manifestText.match(/ASSET_KEYS[^=]*=\s*\[([\s\S]*?)\];/);
+if (!keysBlock) {
+  console.error('No se encontró ASSET_KEYS en src/config/AssetManifest.ts');
+  process.exit(1);
+}
+const manifestKeys = [...keysBlock[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+const expected = new Set(sprites.keys());
+const missingFromExport = manifestKeys.filter(k => !expected.has(k));
+const extraInExport = [...expected].filter(k => !manifestKeys.includes(k));
+if (missingFromExport.length || extraInExport.length) {
+  if (missingFromExport.length) console.error(`ASSET_KEYS sin generador: ${missingFromExport.join(', ')}`);
+  if (extraInExport.length) console.error(`Sprites generados fuera de ASSET_KEYS: ${extraInExport.join(', ')}`);
+  process.exit(1);
 }
 
-console.log(`Exportados ${sprites.size} PNG a public/assets/sprites (${(bytes / 1024).toFixed(1)} KB).`);
+if (check) {
+  const missing = manifestKeys.filter(k => !fs.existsSync(path.join(outDir, `${k}.png`)));
+  if (missing.length) {
+    console.error(`Faltan ${missing.length} PNG: ${missing.join(', ')}`);
+    console.error('Ejecuta `npm run sprites` para crear solo los que faltan.');
+    process.exit(1);
+  }
+  console.log(`OK: ${manifestKeys.length} PNG presentes y ASSET_KEYS alineado con el generador.`);
+  process.exit(0);
+}
+
+let created = 0;
+let kept = 0;
+for (const [key, buf] of sprites) {
+  const file = path.join(outDir, `${key}.png`);
+  if (!force && fs.existsSync(file)) {
+    kept++;
+    continue;
+  }
+  fs.writeFileSync(file, encodePng(buf));
+  created++;
+}
+
+console.log(
+  force
+    ? `Regenerados ${created} PNG en public/assets/sprites.`
+    : `Creados ${created} PNG; conservados ${kept} existentes.`
+);
