@@ -1,9 +1,16 @@
 export interface SavedItem { x: number; y: number; angle: number; alt: boolean; hostUid?: string; slot?: number; }
 export interface LevelSave { items: Record<string, SavedItem>; doors: Record<string, boolean>; }
-interface SaveData { version: 1; unlocked: number; completed: number[]; muted: boolean; levels: Record<string, LevelSave>; }
+interface Onboarding { welcomeSeen: boolean; tutorialDone: boolean; }
+interface SaveData {
+  version: 1; unlocked: number; completed: number[]; muted: boolean;
+  levels: Record<string, LevelSave>; onboarding: Onboarding;
+}
 
 const KEY = 'cozylab.save.v1';
-const fresh = (): SaveData => ({ version: 1, unlocked: 1, completed: [], muted: false, levels: {} });
+const fresh = (): SaveData => ({
+  version: 1, unlocked: 1, completed: [], muted: false, levels: {},
+  onboarding: { welcomeSeen: false, tutorialDone: false }
+});
 
 /** Progreso y posiciones finales en localStorage. */
 export class SaveManager {
@@ -27,10 +34,31 @@ export class SaveManager {
   static complete(id: number): void {
     if (!this.d.completed.includes(id)) this.d.completed.push(id);
     this.d.unlocked = Math.max(this.d.unlocked, id + 1);
+    // Completar un capítulo ya es experiencia suficiente: no volvemos a
+    // mostrar la bienvenida ni el tutorial del Nivel 1.
+    this.d.onboarding = { welcomeSeen: true, tutorialDone: true };
     this.flush();
   }
   static get muted(): boolean { return this.d.muted; }
   static set muted(v: boolean) { this.d.muted = v; this.flush(); }
+
+  // ---------- Primera experiencia ----------
+  static get welcomeSeen(): boolean { return this.d.onboarding?.welcomeSeen ?? false; }
+  static set welcomeSeen(v: boolean) {
+    this.d.onboarding = { welcomeSeen: v, tutorialDone: this.d.onboarding?.tutorialDone ?? false };
+    this.flush();
+  }
+  static get tutorialDone(): boolean { return this.d.onboarding?.tutorialDone ?? false; }
+  static set tutorialDone(v: boolean) {
+    this.d.onboarding = { welcomeSeen: this.d.onboarding?.welcomeSeen ?? false, tutorialDone: v };
+    this.flush();
+  }
+  static get hasExperience(): boolean {
+    if (this.d.completed.length > 0) return true;
+    return Object.values(this.d.levels).some(s => Object.keys(s.items ?? {}).length > 0);
+  }
+  static get shouldShowWelcome(): boolean { return !this.welcomeSeen && !this.hasExperience; }
+  static get shouldShowTutorial(): boolean { return !this.tutorialDone && !this.hasExperience; }
 
   static getLevel(id: number): LevelSave | undefined { return this.d.levels[String(id)]; }
   static hasProgress(id: number): boolean {

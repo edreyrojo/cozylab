@@ -94,6 +94,9 @@ si giras el teléfono, aparece un aviso para volver a vertical.
 
 ## Cómo jugar
 
+- La primera vez verás una bienvenida breve y pistas paso a paso en el Nivel 1.
+  Cuando completas el primer capítulo o ya tienes progreso guardado, esas ayudas
+  dejan de aparecer. La ayuda con `?` sigue siempre disponible.
 - En el menú, el capítulo actual queda seleccionado: pulsa el botón grande para
   continuar. Los números 1–5 permiten elegir otro capítulo y las palomitas marcan
   los completados.

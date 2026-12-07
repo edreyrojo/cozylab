@@ -72,6 +72,12 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-RIGHT', () => this.moveSelection(1));
 
     this.renderSelected();
+
+    // Primera vez: una bienvenida breve. No vuelve a salir cuando ya hay
+    // experiencia (capítulos completados o progreso guardado).
+    if (SaveManager.shouldShowWelcome) {
+      this.time.delayedCall(250, () => this.showWelcome());
+    }
   }
 
   // ---------- Encabezado ----------
@@ -297,6 +303,74 @@ export class MenuScene extends Phaser.Scene {
     // haría que el nivel se completara solo al cargarlo.
     if (SaveManager.isCompleted(lv.id)) SaveManager.resetLevel(lv.id);
     this.scene.start('Level', { levelId: lv.id });
+  }
+
+  // ---------- Bienvenida de primera vez ----------
+  private showWelcome(): void {
+    if (this.helpOpen || !SaveManager.shouldShowWelcome) return;
+    this.helpOpen = true;
+
+    const c = this.add.container(0, 0).setDepth(100);
+    const block = this.add.rectangle(0, 0, GAME_W, GAME_H, 0x2e2a36, 0.72).setOrigin(0).setInteractive();
+    const shadow = this.add.rectangle(92, 162, 168, 224, MENU.ink, 0.18);
+    const panel = this.add.rectangle(90, 160, 168, 224, MENU.cream)
+      .setStrokeStyle(1, MENU.ink)
+      .setInteractive();
+    const band = this.add.rectangle(90, 75, 168, 54, MENU.header);
+    const bandLine = this.add.rectangle(90, 101, 168, 1, MENU.headerLight, 0.5);
+    const title = this.add.text(90, 60, 'Bienvenida a Cozy Lab', textStyle('#fff8e7', 15, true)).setOrigin(0.5);
+    const subtitle = this.add.text(90, 80, 'Ordena cada capítulo a tu ritmo.', textStyle('#bfe6d9', 8)).setOrigin(0.5);
+
+    const steps = [
+      'Abre una caja.',
+      'Arrastra cada objeto a su lugar.',
+      'La sombra verde significa que encaja.'
+    ];
+    const stepTexts: Phaser.GameObjects.GameObject[] = [];
+    steps.forEach((line, i) => {
+      const y = 120 + i * 26;
+      const badge = this.add.circle(26, y, 7, MENU.mint).setStrokeStyle(1, MENU.ink);
+      const num = this.add.text(26, y, String(i + 1), textStyle('#2f5f57', 8, true)).setOrigin(0.5);
+      const text = this.add.text(40, y - 6, line, {
+        ...textStyle('#4b4453', 9), wordWrap: { width: 120 }, lineSpacing: 1
+      });
+      stepTexts.push(badge, num, text);
+    });
+    const note = this.add.text(90, 196, 'Puedes abrir la ayuda con el botón ?.', textStyle('#8a7f90', 7)).setOrigin(0.5);
+
+    const ctaShadow = this.add.rectangle(91, 227, 132, 24, MENU.ink, 0.16);
+    const cta = this.add.rectangle(90, 225, 132, 24, MENU.header)
+      .setStrokeStyle(1, MENU.ink)
+      .setInteractive({ useHandCursor: true });
+    const ctaText = this.add.text(90, 225, 'Empezar capítulo 1', textStyle('#fff8e7', 10, true)).setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+    const skip = this.add.text(90, 252, 'Saltar introducción', textStyle('#b96f55', 8))
+      .setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    let closed = false;
+    const closeWelcome = () => {
+      if (closed) return;
+      closed = true;
+      this.helpOpen = false;
+      SaveManager.welcomeSeen = true;
+      c.destroy();
+    };
+    const start = () => {
+      if (closed) return;
+      SaveManager.welcomeSeen = true;
+      audio.unlock();
+      audio.carton();
+      closeWelcome();
+      this.scene.start('Level', { levelId: 1 });
+    };
+    cta.on('pointerdown', start);
+    ctaText.on('pointerdown', start);
+    skip.on('pointerdown', () => { audio.unlock(); audio.place('papel'); closeWelcome(); });
+    block.on('pointerdown', closeWelcome);
+    this.input.keyboard?.once('keydown-ENTER', start);
+    this.input.keyboard?.once('keydown-ESC', closeWelcome);
+
+    c.add([block, shadow, panel, band, bandLine, title, subtitle, ...stepTexts, note, ctaShadow, cta, ctaText, skip]);
   }
 
   // ---------- Ayuda ----------

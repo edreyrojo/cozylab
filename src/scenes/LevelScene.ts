@@ -58,6 +58,12 @@ export class LevelScene extends Phaser.Scene {
   private boxKeys = { closed: 'caja_cerrada', open: 'caja_abierta' };
   private done = false;
   private resetArmed = false;
+  private tutorialStep = 0; // 0 = apagado, 1 = abrir caja, 2 = arrastrar, 3 = girar
+  private tutorialCard?: Phaser.GameObjects.Container;
+  private tutorialText?: Phaser.GameObjects.Text;
+  private tutorialStepText?: Phaser.GameObjects.Text;
+  private tutorialRing?: Phaser.GameObjects.Ellipse;
+  private tutorialPlacedUid?: string;
 
   constructor() { super('Level'); }
 
@@ -67,6 +73,8 @@ export class LevelScene extends Phaser.Scene {
     this.doors = new Map(); this.curBox = undefined; this.trayIcons = []; this.toastObj = undefined;
     this.dragLabel = undefined; this.progressText = undefined;
     this.done = false; this.resetArmed = false;
+    this.tutorialStep = 0; this.tutorialCard = undefined; this.tutorialText = undefined;
+    this.tutorialStepText = undefined; this.tutorialRing = undefined; this.tutorialPlacedUid = undefined;
   }
 
   create(): void {
@@ -109,11 +117,15 @@ export class LevelScene extends Phaser.Scene {
     this.bindKeyboard();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.drag.destroy());
     this.toast(`Nivel ${L.id}: ${L.title}`, 2500);
+    const showTutorial = this.level.id === 1 && SaveManager.shouldShowTutorial;
     if (!this.placed.size) {
       this.time.delayedCall(2800, () => {
-        if (!this.placed.size) this.toast('Abre una caja y arrastra los objetos. Toca las puertas para abrirlas.', 3800);
+        if (!this.placed.size && this.tutorialStep === 0) {
+          this.toast('Abre una caja y arrastra los objetos. Toca las puertas para abrirlas.', 3800);
+        }
       });
     }
+    if (showTutorial) this.time.delayedCall(600, () => this.startTutorial());
     this.time.delayedCall(300, () => this.checkComplete());
   }
 
@@ -1348,6 +1360,107 @@ export class LevelScene extends Phaser.Scene {
     this.progressText.setText(total ? `Nivel ${this.level.id} · ${placed}/${total}` : `Nivel ${this.level.id}`);
   }
 
+  // ---------- Tutorial de primera vez ----------
+  private startTutorial(): void {
+    if (this.tutorialStep !== 0 || this.level.id !== 1 || !SaveManager.shouldShowTutorial) return;
+    if (this.placed.size > 0) { SaveManager.tutorialDone = true; return; }
+    this.tutorialStep = this.curBox ? 2 : 1;
+    this.buildTutorialCard();
+    this.setTutorialStep(this.tutorialStep);
+  }
+
+  private buildTutorialCard(): void {
+    if (this.tutorialCard) return;
+    const c = this.add.container(0, 0).setDepth(210);
+    const shadow = this.add.rectangle(92, 198, 164, 52, INK, 0.16);
+    const panel = this.add.rectangle(90, 196, 164, 52, COLORS.cream).setStrokeStyle(1, INK);
+    const accent = this.add.rectangle(8, 170, 4, 52, COLORS.mintD).setOrigin(0);
+    this.tutorialStepText = this.add.text(18, 176, '1/3', textStyle('#2f5f57', 8, true));
+    this.tutorialText = this.add.text(36, 176, '', {
+      ...textStyle('#4b4453', 9), wordWrap: { width: 124 }, lineSpacing: 1
+    });
+    const skip = this.add.text(164, 211, 'Saltar tutorial', {
+      ...textStyle('#b96f55', 8), padding: { x: 4, y: 2 }
+    }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+    skip.on('pointerdown', () => { audio.unlock(); audio.place('papel'); this.finishTutorial(true); });
+
+    const pointer = this.add.graphics();
+    pointer.fillStyle(COLORS.cream, 1).fillTriangle(84, 221, 96, 221, 90, 227);
+    pointer.lineStyle(1, INK, 1).strokeTriangle(84, 221, 96, 221, 90, 227);
+
+    c.add([shadow, panel, accent, this.tutorialStepText, this.tutorialText, skip, pointer]);
+    this.tutorialCard = c;
+  }
+
+  private setTutorialStep(step: number): void {
+    if (!this.tutorialCard || !this.tutorialText || !this.tutorialStepText) return;
+    this.tutorialStep = step;
+    const labels = [
+      '',
+      'Toca una caja para abrirla.',
+      'Arrastra el objeto y suelta en la sombra verde.',
+      '¡Bien! Toca el objeto colocado para girarlo.'
+    ];
+    this.tutorialStepText.setText(`${step}/3`);
+    this.tutorialText.setText(labels[step] ?? '');
+
+    if (step === 1) {
+      const box = this.boxes.get('caja1')?.img;
+      if (box) this.showTutorialRing(box.x, box.y, 42, 32);
+    } else if (step === 2) {
+      const icon = this.trayIcons[0];
+      if (icon) this.showTutorialRing(icon.x, icon.y, 30, 30);
+    } else if (step === 3) {
+      const placed = this.tutorialPlacedUid ? this.placed.get(this.tutorialPlacedUid) : undefined;
+      if (placed) this.showTutorialRing(placed.img.x, placed.img.y, 30, 30);
+      else this.finishTutorial(true);
+    }
+  }
+
+  private showTutorialRing(x: number, y: number, w: number, h: number): void {
+    if (this.tutorialRing) {
+      this.tweens.killTweensOf(this.tutorialRing);
+      this.tutorialRing.destroy();
+    }
+    const ring = this.add.ellipse(x, y, w, h, 0x000000, 0)
+      .setStrokeStyle(2, 0xf5d77e, 1)
+      .setDepth(70);
+    this.tutorialRing = ring;
+    this.tweens.add({
+      targets: ring,
+      scaleX: 1.15,
+      scaleY: 1.15,
+      alpha: 0.35,
+      yoyo: true,
+      repeat: -1,
+      duration: 650,
+      ease: 'Sine.easeInOut'
+    });
+  }
+
+  private advanceTutorial(step: number, placedUid?: string): void {
+    if (this.tutorialStep === 0 || step <= this.tutorialStep) return;
+    if (step === 3 && placedUid) this.tutorialPlacedUid = placedUid;
+    if (step > 3) { this.finishTutorial(); return; }
+    this.setTutorialStep(step);
+  }
+
+  private finishTutorial(skipped = false): void {
+    const wasActive = this.tutorialStep > 0;
+    this.tutorialStep = 0;
+    this.tutorialCard?.destroy();
+    this.tutorialCard = undefined;
+    this.tutorialText = undefined;
+    this.tutorialStepText = undefined;
+    if (this.tutorialRing) {
+      this.tweens.killTweensOf(this.tutorialRing);
+      this.tutorialRing.destroy();
+      this.tutorialRing = undefined;
+    }
+    SaveManager.tutorialDone = true;
+    if (wasActive && !skipped) this.toast('¡Listo! El resto es a tu ritmo.', 1400);
+  }
+
   private toast(msg: string, ms = 2300, bg = '#4b4453'): void {
     if (this.toastObj) { this.tweens.killTweensOf(this.toastObj); this.toastObj.destroy(); }
     const t = this.add.text(GAME_W / 2, 34, msg, { ...textStyle('#fffaf0', 10), align: 'center', wordWrap: { width: 150 }, backgroundColor: bg, padding: { x: 5, y: 4 } })
@@ -1372,6 +1485,7 @@ export class LevelScene extends Phaser.Scene {
     this.updateBoxes();
     this.tweens.add({ targets: this.boxes.get(id)!.img, scaleY: 0.88, duration: 80, yoyo: true });
     this.renderTray();
+    this.advanceTutorial(2);
   }
 
   private updateBoxes(): void {
@@ -1553,6 +1667,7 @@ export class LevelScene extends Phaser.Scene {
     audio.place(p.def.material);
     this.revalidateAll();
     this.save();
+    if (this.tutorialStep === 3) this.finishTutorial();
   }
 
   private onDrop(d: DragData, x: number, y: number): void {
@@ -1591,6 +1706,11 @@ export class LevelScene extends Phaser.Scene {
     else if (!res.ok) { this.toast(res.msg); audio.error(); }
     this.updateProgress();
     this.save();
+    this.advanceTutorial(3, d.uid);
+    if (this.tutorialStep === 3) {
+      const placed = this.placed.get(this.tutorialPlacedUid ?? '');
+      if (placed) this.showTutorialRing(placed.img.x, placed.img.y, 30, 30);
+    }
     this.checkComplete();
   }
 
@@ -1619,6 +1739,7 @@ export class LevelScene extends Phaser.Scene {
     this.remaining.forEach(l => { left += l.length; });
     if (left > 0 || [...this.placed.values()].some(p => !p.ok)) return;
     this.done = true;
+    this.finishTutorial(true);
     SaveManager.complete(this.level.id);
     audio.victoria();
     this.buzz([20, 40, 30]);
