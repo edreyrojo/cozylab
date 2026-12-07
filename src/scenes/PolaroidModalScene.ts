@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, GAME_H, textStyle } from '../config/gameConfig';
+import { COLORS, GAME_W, GAME_H, RENDER_SCALE, textStyle } from '../config/gameConfig';
 import { LEVELS } from '../data/levels';
 import { SaveManager } from '../systems/SaveManager';
 import { audio } from '../systems/AudioManager';
@@ -9,6 +9,7 @@ export class PolaroidModalScene extends Phaser.Scene {
   constructor() { super('Polaroid'); }
 
   create(data: { levelId: number }): void {
+    this.cameras.main.setZoom(RENDER_SCALE).centerOn(GAME_W / 2, GAME_H / 2);
     const L = LEVELS.find(l => l.id === data.levelId)!;
     const next = LEVELS.find(l => l.id === L.id + 1 && l.ready);
     const cx = GAME_W / 2;

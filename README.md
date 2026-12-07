@@ -230,6 +230,9 @@ public/
 
 ## Notas de despliegue
 
+- El canvas se renderiza internamente a 360×640, pero el mundo lógico sigue
+  midiendo 180×320 (`RENDER_SCALE` en `src/config/gameConfig.ts`). Esa doble
+  resolución es la que mantiene nítido el texto pequeño al ampliarlo en pantalla.
 - El service worker se actualiza solo (`registerType: 'autoUpdate'`). Si acabas
   de desplegar y ves la versión anterior, recarga una vez más o cierra y abre
   la PWA.

@@ -2,6 +2,11 @@ import Phaser from 'phaser';
 
 export const GAME_W = 180;
 export const GAME_H = 320;
+/**
+ * Resolución interna del canvas. El mundo sigue midiendo 180×320, pero se
+ * renderiza al doble para que el texto pequeño no se vea borroso al ampliarlo.
+ */
+export const RENDER_SCALE = 2;
 /** Distancia virtual a la que el objeto flota sobre el dedo mientras se arrastra. */
 export const TOUCH_OFFSET = 32;
 
@@ -18,8 +23,8 @@ export function textStyle(color = '#4b4453', size = 10, bold = false): Phaser.Ty
     fontSize: `${size}px`,
     color,
     fontStyle: bold ? 'bold' : 'normal',
-    // Un pelín de sombra ayuda a que el texto se lea sobre cualquier superficie.
-    shadow: { offsetX: 1, offsetY: 1, color: '#00000022', blur: 0, fill: true }
+    // El texto se renderiza a la misma resolución interna que el canvas.
+    resolution: RENDER_SCALE
   };
 }
 
@@ -27,8 +32,8 @@ export function textStyle(color = '#4b4453', size = 10, bold = false): Phaser.Ty
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  width: GAME_W,
-  height: GAME_H,
+  width: GAME_W * RENDER_SCALE,
+  height: GAME_H * RENDER_SCALE,
   backgroundColor: '#f6efdc',
   pixelArt: true,
   antialias: false,

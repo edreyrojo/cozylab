@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { COLORS, GAME_W, GAME_H, textStyle } from '../config/gameConfig';
+import { COLORS, GAME_W, GAME_H, RENDER_SCALE, textStyle } from '../config/gameConfig';
 import type { ItemDef, LevelDef, ZoneDef, ZoneRect, ZoneType } from '../types/level';
 import { LEVELS } from '../data/levels';
 import { DragSystem } from '../systems/DragSystem';
@@ -78,6 +78,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.cameras.main.setZoom(RENDER_SCALE).centerOn(GAME_W / 2, GAME_H / 2);
     const L = this.level;
     // La capa de fondo también captura clics: así nunca se cuela un botón
     // del menú que haya quedado activo detrás de la escena del nivel.
@@ -1375,12 +1376,12 @@ export class LevelScene extends Phaser.Scene {
     const shadow = this.add.rectangle(92, 198, 164, 52, INK, 0.16);
     const panel = this.add.rectangle(90, 196, 164, 52, COLORS.cream).setStrokeStyle(1, INK);
     const accent = this.add.rectangle(8, 170, 4, 52, COLORS.mintD).setOrigin(0);
-    this.tutorialStepText = this.add.text(18, 176, '1/3', textStyle('#2f5f57', 8, true));
+    this.tutorialStepText = this.add.text(18, 176, '1/3', textStyle('#2f5f57', 9, true));
     this.tutorialText = this.add.text(36, 176, '', {
-      ...textStyle('#4b4453', 9), wordWrap: { width: 124 }, lineSpacing: 1
+      ...textStyle('#4b4453', 10), wordWrap: { width: 124 }, lineSpacing: 1
     });
     const skip = this.add.text(164, 211, 'Saltar tutorial', {
-      ...textStyle('#b96f55', 8), padding: { x: 4, y: 2 }
+      ...textStyle('#b96f55', 9), padding: { x: 4, y: 2 }
     }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
     skip.on('pointerdown', () => { audio.unlock(); audio.place('papel'); this.finishTutorial(true); });
 
@@ -1471,7 +1472,7 @@ export class LevelScene extends Phaser.Scene {
 
   private floatMsg(x: number, y: number, msg: string): void {
     const t = this.add.text(Phaser.Math.Clamp(x, 70, 110), Math.max(y - 26, 42), msg,
-      { ...textStyle('#fffaf0', 10), align: 'center', wordWrap: { width: 132 }, backgroundColor: '#d98aa0', padding: { x: 5, y: 4 } })
+      { ...textStyle('#4b4453', 10), align: 'center', wordWrap: { width: 132 }, backgroundColor: '#d98aa0', padding: { x: 5, y: 4 } })
       .setOrigin(0.5).setDepth(210);
     this.tweens.add({ targets: t, y: t.y - 14, duration: 2600, ease: 'Sine.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, delay: 2300, duration: 600, onComplete: () => t.destroy() });
@@ -1532,7 +1533,7 @@ export class LevelScene extends Phaser.Scene {
     };
   }
 
-  private showDragLabel(def: ItemDef, x = this.input.activePointer.x, y = this.input.activePointer.y): void {
+  private showDragLabel(def: ItemDef, x = this.input.activePointer.worldX, y = this.input.activePointer.worldY): void {
     this.dragLabel?.destroy();
     this.dragLabel = this.add.text(0, 0, def.name, {
       ...textStyle('#4b4453', 10), backgroundColor: '#fff8e7ee', padding: { x: 4, y: 2 }

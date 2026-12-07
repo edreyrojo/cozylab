@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_W, GAME_H, textStyle } from '../config/gameConfig';
+import { GAME_W, GAME_H, RENDER_SCALE, textStyle } from '../config/gameConfig';
 import { LEVELS } from '../data/levels';
 import { SaveManager } from '../systems/SaveManager';
 import { audio } from '../systems/AudioManager';
@@ -56,6 +56,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create(): void {
+    this.cameras.main.setZoom(RENDER_SCALE).centerOn(GAME_W / 2, GAME_H / 2);
     this.selector = [];
     this.helpOpen = false;
     this.selectedId = this.currentId();
@@ -116,7 +117,7 @@ export class MenuScene extends Phaser.Scene {
     const ready = LEVELS.filter(l => l.ready);
 
     this.add.rectangle(12, 108, 3, 9, MENU.mintDeep).setOrigin(0, 0.5);
-    this.add.text(18, 104, 'CAPÍTULOS', textStyle('#5c5566', 8, true));
+    this.add.text(18, 102, 'CAPÍTULOS', textStyle('#5c5566', 9, true));
 
     ready.forEach((lv, i) => {
       const x = 26 + i * 32;
@@ -155,17 +156,17 @@ export class MenuScene extends Phaser.Scene {
     this.detailBand = this.add.rectangle(x, y, 4, h, MENU.mintDeep).setOrigin(0);
     this.add.rectangle(56, y + 10, 1, h - 20, MENU.ink, 0.15).setOrigin(0);
 
-    this.add.text(34, 164, 'CAPÍTULO', textStyle('#7a6f80', 8, true)).setOrigin(0.5, 0);
+    this.add.text(34, 164, 'CAPÍTULO', textStyle('#7a6f80', 9, true)).setOrigin(0.5, 0);
     this.detailNumber = this.add.text(34, 176, '01', textStyle('#2f5f57', 28, true)).setOrigin(0.5, 0);
 
     this.detailTitle = this.add.text(64, 162, '', {
       ...textStyle('#4b4453', 11, true), wordWrap: { width: 98 }, lineSpacing: 1
     });
     this.detailSubtitle = this.add.text(64, 194, '', {
-      ...textStyle('#6f6579', 8), wordWrap: { width: 98 }, lineSpacing: 1
+      ...textStyle('#5c5566', 9), wordWrap: { width: 98 }, lineSpacing: 1
     });
     this.detailStatus = this.add.text(64, 214, '', {
-      ...textStyle('#5c5566', 8, true), wordWrap: { width: 98 }
+      ...textStyle('#5c5566', 9, true), wordWrap: { width: 98 }
     });
 
     this.add.rectangle(91, 259, 124, 24, MENU.ink, 0.16);
@@ -194,7 +195,7 @@ export class MenuScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.soundIcon = this.add.image(40, 291, audio.muted ? 'hud_sound_off' : 'hud_sound_on').setScale(1.25);
     soundBg.on('pointerdown', toggleSound);
-    this.add.text(56, 291, 'Sonido', textStyle('#7a6f80', 8)).setOrigin(0, 0.5)
+    this.add.text(56, 291, 'Sonido', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
       .setInteractive({ useHandCursor: true }).on('pointerdown', toggleSound);
 
     const openHelp = () => { audio.unlock(); audio.carton(); this.showHelp(); };
@@ -203,7 +204,7 @@ export class MenuScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.add.text(110, 291, '?', textStyle('#4b4453', 14, true)).setOrigin(0.5);
     helpBg.on('pointerdown', openHelp);
-    this.add.text(126, 291, 'Ayuda', textStyle('#7a6f80', 8)).setOrigin(0, 0.5)
+    this.add.text(126, 291, 'Ayuda', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
       .setInteractive({ useHandCursor: true }).on('pointerdown', openHelp);
 
     this.add.text(GAME_W / 2, 313, 'Hecho con cariño', textStyle('#b98a9a', 7)).setOrigin(0.5);
@@ -319,7 +320,7 @@ export class MenuScene extends Phaser.Scene {
     const band = this.add.rectangle(90, 75, 168, 54, MENU.header);
     const bandLine = this.add.rectangle(90, 101, 168, 1, MENU.headerLight, 0.5);
     const title = this.add.text(90, 60, 'Bienvenida a Cozy Lab', textStyle('#fff8e7', 15, true)).setOrigin(0.5);
-    const subtitle = this.add.text(90, 80, 'Ordena cada capítulo a tu ritmo.', textStyle('#bfe6d9', 8)).setOrigin(0.5);
+    const subtitle = this.add.text(90, 80, 'Ordena cada capítulo a tu ritmo.', textStyle('#bfe6d9', 9)).setOrigin(0.5);
 
     const steps = [
       'Abre una caja.',
@@ -332,11 +333,11 @@ export class MenuScene extends Phaser.Scene {
       const badge = this.add.circle(26, y, 7, MENU.mint).setStrokeStyle(1, MENU.ink);
       const num = this.add.text(26, y, String(i + 1), textStyle('#2f5f57', 8, true)).setOrigin(0.5);
       const text = this.add.text(40, y - 6, line, {
-        ...textStyle('#4b4453', 9), wordWrap: { width: 120 }, lineSpacing: 1
+        ...textStyle('#4b4453', 10), wordWrap: { width: 120 }, lineSpacing: 1
       });
       stepTexts.push(badge, num, text);
     });
-    const note = this.add.text(90, 196, 'Puedes abrir la ayuda con el botón ?.', textStyle('#8a7f90', 7)).setOrigin(0.5);
+    const note = this.add.text(90, 196, 'Puedes abrir la ayuda con el botón ?.', textStyle('#6f6579', 8)).setOrigin(0.5);
 
     const ctaShadow = this.add.rectangle(91, 227, 132, 24, MENU.ink, 0.16);
     const cta = this.add.rectangle(90, 225, 132, 24, MENU.header)
@@ -344,7 +345,7 @@ export class MenuScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     const ctaText = this.add.text(90, 225, 'Empezar capítulo 1', textStyle('#fff8e7', 10, true)).setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
-    const skip = this.add.text(90, 252, 'Saltar introducción', textStyle('#b96f55', 8))
+    const skip = this.add.text(90, 252, 'Saltar introducción', textStyle('#b96f55', 9))
       .setOrigin(0.5).setInteractive({ useHandCursor: true });
 
     let closed = false;
@@ -395,9 +396,9 @@ export class MenuScene extends Phaser.Scene {
       '6. Abre puertas tocándolas.'
     ];
     const body = this.add.text(24, 94, lines.join('\n'), {
-      ...textStyle('#4b4453', 9), lineSpacing: 6, wordWrap: { width: 144 }
+      ...textStyle('#4b4453', 10), lineSpacing: 5, wordWrap: { width: 144 }
     });
-    const info = this.add.text(90, 196, 'El progreso se guarda solo.', textStyle('#8a7f90', 8)).setOrigin(0.5);
+    const info = this.add.text(90, 196, 'El progreso se guarda solo.', textStyle('#6f6579', 9)).setOrigin(0.5);
     const divider = this.add.rectangle(90, 206, 148, 1, MENU.ink, 0.15).setOrigin(0.5);
 
     // Borrar el progreso pide un segundo toque para evitar accidentes.
@@ -405,7 +406,7 @@ export class MenuScene extends Phaser.Scene {
     let armed = false;
     let disarm: Phaser.Time.TimerEvent | undefined;
     const reset = this.add.text(90, 218, 'Borrar progreso', {
-      ...textStyle('#b96f55', 9), padding: { x: 8, y: 4 }
+      ...textStyle('#b96f55', 10), padding: { x: 8, y: 4 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     reset.on('pointerdown', () => {
       audio.unlock();

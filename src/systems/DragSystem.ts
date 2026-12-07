@@ -32,20 +32,20 @@ export class DragSystem<T> {
 
   begin(obj: Phaser.GameObjects.Image, data: T, p: Phaser.Input.Pointer, baseScale: number): void {
     if (this.cur) return;
-    this.cur = { obj, data, sx: p.x, sy: p.y, pid: p.id, moved: false, scale: baseScale };
+    this.cur = { obj, data, sx: p.worldX, sy: p.worldY, pid: p.id, moved: false, scale: baseScale };
   }
 
   private move(p: Phaser.Input.Pointer): void {
     const c = this.cur;
     if (!c || p.id !== c.pid) return;
     if (!c.moved) {
-      if (Phaser.Math.Distance.Between(p.x, p.y, c.sx, c.sy) < MOVE_THRESHOLD) return;
+      if (Phaser.Math.Distance.Between(p.worldX, p.worldY, c.sx, c.sy) < MOVE_THRESHOLD) return;
       c.moved = true;
       c.obj.setDepth(100).setScale(c.scale * 1.15);
       this.shadow.setVisible(true);
     }
-    c.obj.setPosition(p.x, p.y - TOUCH_OFFSET);
-    const dx = p.x, dy = p.y - TOUCH_OFFSET + LIFT;
+    c.obj.setPosition(p.worldX, p.worldY - TOUCH_OFFSET);
+    const dx = p.worldX, dy = p.worldY - TOUCH_OFFSET + LIFT;
     this.shadow.setPosition(dx, dy);
     this.shadow.setFillStyle(this.hooks.preview(c.data, dx, dy) ? 0x6fbf9f : 0xd85c5c, 0.5);
     this.hooks.onMove?.(c.data, c.obj.x, c.obj.y);
@@ -57,7 +57,7 @@ export class DragSystem<T> {
     this.cur = undefined;
     this.shadow.setVisible(false);
     if (!c.moved) this.hooks.onTap(c.data);
-    else this.hooks.onDrop(c.data, p.x, p.y - TOUCH_OFFSET + LIFT);
+    else this.hooks.onDrop(c.data, p.worldX, p.worldY - TOUCH_OFFSET + LIFT);
   }
 
   destroy(): void {
