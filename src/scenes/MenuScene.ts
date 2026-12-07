@@ -99,9 +99,9 @@ export class MenuScene extends Phaser.Scene {
     this.add.ellipse(72, 75, 20, 3, 0x2e2a36, 0.16);
     this.add.ellipse(90, 75, 20, 3, 0x2e2a36, 0.16);
     this.add.ellipse(108, 75, 20, 3, 0x2e2a36, 0.16);
-    this.add.image(72, 74, 'microscopio_juguete').setOrigin(0.5, 1).setScale(2);
-    this.add.image(90, 74, 'erlenmeyer').setOrigin(0.5, 1).setScale(2);
-    this.add.image(108, 74, 'plantita').setOrigin(0.5, 1).setScale(2);
+    this.add.image(72, 74, 'microscopio_juguete').setOrigin(0.5, 1).setScale(1);
+    this.add.image(90, 74, 'erlenmeyer').setOrigin(0.5, 1).setScale(1);
+    this.add.image(108, 74, 'plantita').setOrigin(0.5, 1).setScale(1);
 
     this.add.text(GAME_W / 2, 16, 'COZY LAB', textStyle('#fff8e7', 24, true)).setOrigin(0.5);
     this.add.text(GAME_W / 2, 38, 'Unpacking', textStyle('#bfe6d9', 12)).setOrigin(0.5);

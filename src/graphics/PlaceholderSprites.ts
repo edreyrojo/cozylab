@@ -1,11 +1,16 @@
 import Phaser from 'phaser';
 import spriteData from './spriteMaps.json';
+import { detailScale2 } from './spriteDetail.mjs';
 
 // Paleta pastel científica acogedora.
 const PAL: Record<string, string> = spriteData.palette;
 
 // '.' = transparente. Cada fila es una fila de píxeles.
 const MAPS: Record<string, string[]> = spriteData.maps;
+
+// Los mapas base son 1x; se detallan a 2x y se dibujan a 1x para conservar su
+// tamaño en el mundo. Los mapas ya dibujados a 2x se listan en `hiRes`.
+const HI_RES = new Set<string>((spriteData as { hiRes?: string[] }).hiRes ?? []);
 
 function fromMap(scene: Phaser.Scene, key: string, rows: string[]): void {
   const w = Math.max(...rows.map(r => r.length));
@@ -110,7 +115,10 @@ function drawHudIcons(scene: Phaser.Scene): void {
 
 /** Genera las texturas que aún no existan (así los PNG reales tienen prioridad). */
 export function generatePlaceholderSprites(scene: Phaser.Scene): void {
-  Object.entries(MAPS).forEach(([key, rows]) => { if (!scene.textures.exists(key)) fromMap(scene, key, rows); });
+  Object.entries(MAPS).forEach(([key, rows]) => {
+    if (scene.textures.exists(key)) return;
+    fromMap(scene, key, HI_RES.has(key) ? rows : detailScale2(rows));
+  });
   if (!scene.textures.exists('caja_cerrada')) drawCartonBox(scene, 'caja_cerrada', false);
   if (!scene.textures.exists('caja_abierta')) drawCartonBox(scene, 'caja_abierta', true);
   if (!scene.textures.exists('caja_plastico_cerrada')) drawPlasticBox(scene, 'caja_plastico_cerrada', false);

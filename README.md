@@ -150,7 +150,11 @@ aparezca en varias cajas.
 
 El juego carga PNG desde `public/sprites/<clave>.png`. Los PNG base se generan
 desde los mapas de píxeles de `src/graphics/spriteMaps.json` y el script de
-cajas e iconos del HUD.
+cajas e iconos del HUD. Como el canvas interno es 2x, los objetos se exportan a
+**2x** (normalmente 24×24) y se dibujan a 1x para conservar su tamaño en el
+mundo. Los mapas de `spriteMaps.json` siguen siendo 1x: el generador les aplica
+un escalado Scale2x con esquinas suavizadas, bisel de luz/sombra, una banda de
+sombra suave y un brillo puntual en cristal y metal.
 
 ```bash
 npm run sprites        # crea solo los que falten; conserva tu arte
@@ -160,14 +164,15 @@ npm run sprites:force  # regenera todo; úsalo solo para volver a los placeholde
 
 Para usar tu arte de Aseprite:
 
-1. Exporta cada sprite a **1x**, idealmente 12x12 a 16x16, con fondo
-   transparente.
+1. Exporta cada sprite a **2x**, idealmente 24×24 a 32×32, con fondo
+   transparente. Así coincide con la resolución interna y se muestra a 1x.
 2. Reemplaza el PNG conservando la misma clave. `npm run sprites` no vuelve a
    tocar los archivos que ya existen.
 3. Si añades una clave nueva, agrégala a `ASSET_KEYS` en
    `src/config/AssetManifest.ts` y crea su mapa en `spriteMaps.json` (o su
    dibujo en el script). Después ejecuta `npm run sprites` para generar solo
-   ese PNG.
+   ese PNG. Si dibujas el mapa ya a 2x, añade la clave a `hiRes` para que el
+   generador no lo escale otra vez.
 4. `USE_REAL_SPRITES` ya está activo; no hay que tocar código.
 
 Si falta un PNG, `PlaceholderSprites.ts` genera la textura de respaldo en

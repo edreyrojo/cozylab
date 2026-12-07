@@ -7,7 +7,9 @@ import { PlacementValidator } from '../systems/PlacementValidator';
 import { audio } from '../systems/AudioManager';
 import { SaveManager, SavedItem } from '../systems/SaveManager';
 
-const PLACE_SCALE = 2;
+// Los sprites de objetos ya vienen al doble de resolución; se muestran a 1x
+// para conservar el tamaño que tenían en el mundo.
+const PLACE_SCALE = 1;
 const ZSTYLE: Record<ZoneType, { fill: number; line: number }> = {
   mesada: { fill: 0xeedcbc, line: 0xb8956a },
   repisa_alta: { fill: 0xf0c9b3, line: 0xb96f55 },
@@ -1983,7 +1985,8 @@ export class LevelScene extends Phaser.Scene {
       const def = this.defOf(uid);
       const x = 20 + (i % 6) * 28, y = 274 + Math.floor(i / 6) * 27;
       const f = this.textures.getFrame(def.sprite);
-      const icon = this.add.image(x, y, def.sprite).setScale(f.width > 13 ? 1.5 : 2).setDepth(10);
+      const iconScale = f.width > 26 ? 0.75 : 1;
+      const icon = this.add.image(x, y, def.sprite).setScale(iconScale).setDepth(10);
       icon.setInteractive(this.hitArea(f, 4));
       icon.on('pointerdown', (p: Phaser.Input.Pointer) => {
         if (this.drag.busy) return;

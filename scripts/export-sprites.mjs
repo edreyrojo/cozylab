@@ -15,12 +15,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { detailScale2 } from '../src/graphics/spriteDetail.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'public', 'sprites');
 const source = JSON.parse(fs.readFileSync(path.join(root, 'src', 'graphics', 'spriteMaps.json'), 'utf8'));
 const PAL = source.palette;
 const MAPS = source.maps;
+const HI_RES = new Set(source.hiRes ?? []);
 
 // ---------- Búfer RGBA ----------
 function canvas(w, h) {
@@ -190,7 +192,8 @@ if (unknown.length) {
 fs.mkdirSync(outDir, { recursive: true });
 
 const sprites = new Map();
-Object.entries(MAPS).forEach(([key, rows]) => sprites.set(key, fromMap(rows)));
+Object.entries(MAPS).forEach(([key, rows]) =>
+  sprites.set(key, fromMap(HI_RES.has(key) ? rows : detailScale2(rows))));
 sprites.set('caja_cerrada', cartonBox(false));
 sprites.set('caja_abierta', cartonBox(true));
 sprites.set('caja_plastico_cerrada', plasticBox(false));
