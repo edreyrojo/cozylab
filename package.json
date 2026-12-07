@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "sprites": "node scripts/export-sprites.mjs",
     "sprites:force": "node scripts/export-sprites.mjs --force",
-    "sprites:check": "node scripts/export-sprites.mjs --check"
+    "sprites:check": "node scripts/export-sprites.mjs --check",
+    "validate": "node scripts/validate-levels.mjs"
   },
   "dependencies": { "phaser": "^3.80.1" },
   "devDependencies": {

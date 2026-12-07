@@ -1,6 +1,6 @@
 /**
  * Lista central de sprites del juego.
- * Los PNG viven en public/assets/sprites/<clave>.png y se generan con
+ * Los PNG viven en public/sprites/<clave>.png y se generan con
  * `npm run sprites`. Para usar tu arte de Aseprite, reemplaza el PNG y listo.
  * Si falta alguno, se usa automáticamente el placeholder procedural.
  */
@@ -10,9 +10,9 @@ export const ASSET_KEYS: string[] = [
   // Cajas
   'caja_cerrada', 'caja_abierta',
   // Nivel 1
-  'bata_doblada', 'bata_colgada', 'gafas', 'libreta', 'marcadores', 'calculadora', 'micropipeta', 'taza', 'polaroid',
+  'bata_doblada', 'bata_colgada', 'gafas', 'libreta', 'cuaderno', 'marcadores', 'calculadora', 'micropipeta', 'taza', 'polaroid',
   // Nivel 2
-  'erlenmeyer', 'probeta', 'tubo', 'gradilla', 'piseta', 'balanza', 'peluche', 'postit',
+  'erlenmeyer', 'schott', 'probeta', 'tubo', 'gradilla', 'piseta', 'balanza', 'peluche', 'postit',
   // Historia: de la lupa al microscopio
   'lupa', 'frasco', 'microscopio_juguete', 'libro_animales', 'audifonos', 'botella',
   'sellos', 'maqueta_adn', 'pipeta_set', 'puntas', 'petri', 'vortex', 'hielera',
@@ -26,4 +26,4 @@ export const ASSET_KEYS: string[] = [
   'hud_menu', 'hud_reset', 'hud_sound_on', 'hud_sound_off'
 ];
 
-export const spritePath = (key: string): string => `assets/sprites/${key}.png`;
+export const spritePath = (key: string): string => `sprites/${key}.png`;

@@ -1,5 +1,5 @@
 /**
- * Exporta los sprites base a PNG 1x en public/assets/sprites/.
+ * Exporta los sprites base a PNG 1x en public/sprites/.
  *
  * Los mapas viven en src/graphics/spriteMaps.json y las cajas/iconos del HUD se
  * dibujan aquí con rectángulos, igual que en el juego. Así el proyecto deja de
@@ -17,7 +17,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'public', 'assets', 'sprites');
+const outDir = path.join(root, 'public', 'sprites');
 const source = JSON.parse(fs.readFileSync(path.join(root, 'src', 'graphics', 'spriteMaps.json'), 'utf8'));
 const PAL = source.palette;
 const MAPS = source.maps;
@@ -240,6 +240,6 @@ for (const [key, buf] of sprites) {
 
 console.log(
   force
-    ? `Regenerados ${created} PNG en public/assets/sprites.`
+    ? `Regenerados ${created} PNG en public/sprites.`
     : `Creados ${created} PNG; conservados ${kept} existentes.`
 );

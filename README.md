@@ -21,7 +21,7 @@ Juego relajante de ordenar un laboratorio, inspirado en *Unpacking*. Hecho con
 3. **El salón de ciencias** (docencia): gises, maquetas, libretas de alumnos y
    una taza de café. *“Enseñar también es sembrar curiosidad en alguien más.”*
 4. **La mesada de maestría** (investigación): micropipetas, cajas de Petri,
-   laptop, tesis y una foto polaroid. *“Entre protocolos, desvelos y resultados
+   laptop, foto polaroid y post-its. *“Entre protocolos, desvelos y resultados
    que al fin salen…”*
 5. **Tu propio laboratorio** (futuro): microscopio binocular, incubadora, tesis
    empastada y todos los recuerdos que la trajeron hasta aquí. *“Siempre
@@ -58,6 +58,7 @@ npm run typecheck     # solo TypeScript
 npm run sprites       # crea solo los PNG que falten
 npm run sprites:force # regenera todos los PNG base (sobrescribe arte)
 npm run sprites:check # valida que no falte ningún PNG (CI)
+npm run validate      # valida la estructura de los niveles (CI)
 ```
 
 ## Desplegar en GitHub + Vercel
@@ -80,7 +81,8 @@ npm run sprites:check # valida que no falte ningún PNG (CI)
    - Output Directory: `dist`
 
 3. Deploy. Cada push a `main` vuelve a desplegar. `vercel.json` ya incluye los
-   headers de caché para el service worker, la fuente y los iconos.
+   headers de caché para el service worker, los sprites mutables, la fuente y
+   los iconos.
 
 ### Instalar en el celular
 
@@ -101,8 +103,8 @@ si giras el teléfono, aparece un aviso para volver a vertical.
 - Toca un objeto colocado para girarlo (o cambiar su variante).
 - Algunas puertas se abren tocándolas.
 - Los objetos en rojo están mal colocados: muévelos a otra zona.
-- Fíjate en los objetos que viajan: el peluche, el cuaderno, la lupa, la taza y
-  la foto cuentan la historia entre capítulos.
+- Fíjate en los objetos que viajan: el peluche, el cuaderno, la lupa, la taza,
+  la foto y los post-its cuentan la historia entre capítulos.
 - En PC: `Esc` vuelve al menú y `R` dos veces reinicia el nivel.
 - En el menú, el botón `?` explica los controles y permite borrar todo el
   progreso (pide un segundo toque para confirmar).
@@ -130,6 +132,11 @@ La estructura está tipada en `src/types/level.ts`.
 - `hosts`: para objetos que ofrecen huecos, como la gradilla con los tubos.
 - `ending`: la nota de la polaroid final.
 
+Antes de compilar, `npm run validate` comprueba que los ids no se repitan, que
+cada item exista en una caja, que los sprites estén en `ASSET_KEYS` y tengan PNG,
+que las zonas válidas existan, que la bandeja no pase de 12 objetos y que los
+objetos viajeros aparezcan en más de un capítulo. El CI lo ejecuta.
+
 Para añadir un nivel: copia un JSON existente, cambia `id`, rellena zonas, cajas
 e items y pon `"ready": true`. El menú lo desbloquea al completar el anterior.
 
@@ -138,9 +145,9 @@ aparezca en varias cajas.
 
 ### Sprites
 
-El juego carga PNG desde `public/assets/sprites/<clave>.png`. Los PNG base se
-generan desde los mapas de píxeles de `src/graphics/spriteMaps.json` y el script
-de cajas e iconos del HUD.
+El juego carga PNG desde `public/sprites/<clave>.png`. Los PNG base se generan
+desde los mapas de píxeles de `src/graphics/spriteMaps.json` y el script de
+cajas e iconos del HUD.
 
 ```bash
 npm run sprites        # crea solo los que falten; conserva tu arte
@@ -169,13 +176,13 @@ para avisar si falta alguna clave, sin sobrescribir arte personalizado.
 
 El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
-los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `vaso_crayones`,
+los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `frasco`, `vaso_crayones`,
 `dibujo_celula` y `lampara_noche`.
 
 El Nivel 2 usa el set universitario: pared de azulejos blancos y menta, piso de
 linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
-casillero alto con balda, gancho y puerta. Añade `piseta`, `mochila` y el termo
-de agua, además de la gradilla y los tubos.
+casillero alto con balda, gancho y puerta. Añade `piseta`, `calculadora`,
+`mochila` y el termo de agua, además de la gradilla y los tubos.
 
 El Nivel 3 usa el set del salón: pizarrón verde con esquema de célula, ventana
 escolar, escritorio de profesora con dos cajones, librero didáctico de tres
@@ -190,7 +197,7 @@ post-its y la `minicentrifuga`. Las cajas son contenedores plásticos.
 
 El Nivel 5 usa el set del laboratorio propio: pared luminosa, ventanal con
 plantas, mesada principal con gabinetes, vitrina de logros y escritorio para la
-carta final. Añade `espectrofotometro` y `carta_final`.
+carta final. Añade `incubadora`, `espectrofotometro` y `carta_final`.
 
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).
@@ -213,7 +220,7 @@ src/
 scripts/
   export-sprites.mjs  genera los PNG base (npm run sprites)
 public/
-  assets/sprites/  PNG del juego (reemplazables por tu arte)
+  sprites/         PNG del juego (reemplazables por tu arte)
   fonts/           VT323 + licencia
   icons/           iconos PWA
 ```
@@ -223,12 +230,12 @@ public/
 - El service worker se actualiza solo (`registerType: 'autoUpdate'`). Si acabas
   de desplegar y ves la versión anterior, recarga una vez más o cierra y abre
   la PWA.
-- El bundle principal ronda 350 KB gzip; el aviso de tamaño de Vite está
+- El bundle principal ronda 365 KB gzip; el aviso de tamaño de Vite está
   subido a 1600 KB porque Phaser pesa lo suyo.
 - Si cambias el nombre del repo o lo sirves en un subdirectorio, revisa `base`
   en `vite.config.ts` y `start_url`/`scope` del manifest.
-- Los iconos están en `public/icons/` (192 y 512). Reemplázalos por tu arte si
-  quieres.
+- Los iconos están en `public/icons/` (192, 512 y maskable). Reemplázalos por tu
+  arte si quieres.
 
 ## Créditos
 

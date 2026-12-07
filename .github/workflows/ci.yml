@@ -17,4 +17,5 @@ jobs:
       - run: npm ci
       # Valida que todas las claves tengan PNG sin sobrescribir arte final.
       - run: npm run sprites:check
+      - run: npm run validate
       - run: npm run build

@@ -12,7 +12,7 @@
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["lupa", "frasco_hojas", "frasco_piedras", "microscopio_juguete", "vaso_crayones"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "dibujo_celula", "lampara_noche"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "dibujo_celula", "lampara_noche", "frasco"] }
   ],
   "items": [
     { "id": "lupa", "name": "la lupa de plástico", "sprite": "lupa", "material": "plastico", "traveling": true,
@@ -22,10 +22,12 @@
       "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "Los frascos con hojas van en la repisa o el escritorio." },
     { "id": "frasco_piedras", "name": "el frasco de piedritas", "sprite": "frasco_piedras", "material": "vidrio",
       "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "El frasco de piedritas y conchitas va en la repisa o el escritorio." },
+    { "id": "frasco", "name": "el frasco de tesoros", "sprite": "frasco", "material": "vidrio",
+      "valid": ["repisa_alta", "escritorio_personal"], "invalidMsg": "El frasco de tesoros va en la repisa o el escritorio." },
     { "id": "microscopio_juguete", "name": "el microscopio de juguete", "sprite": "microscopio_juguete", "material": "plastico", "traveling": true,
       "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El microscopio de juguete va en el escritorio o la repisa.",
       "message": "Tenía menos aumentos que curiosidad." },
-    { "id": "cuaderno", "name": "el cuaderno de campo", "sprite": "libreta", "material": "papel", "traveling": true,
+    { "id": "cuaderno", "name": "el cuaderno de campo", "sprite": "cuaderno", "material": "papel", "traveling": true,
       "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Tu cuaderno de campo va en el escritorio o en la repisa.",
       "message": "Tu primer cuaderno: aquí empezó todo." },
     { "id": "vaso_crayones", "name": "el vaso de crayones", "sprite": "vaso_crayones", "material": "metal",

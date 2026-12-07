@@ -11,7 +11,7 @@
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
   ],
   "boxes": [
-    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores", "micropipeta", "audifonos", "cuaderno"] },
+    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores", "micropipeta", "audifonos", "cuaderno", "calculadora"] },
     { "id": "caja2", "x": 130, "y": 234, "items": ["erlenmeyer", "probeta", "gradilla", "tubo", "piseta", "peluche", "botella", "mochila"] }
   ],
   "items": [
@@ -23,11 +23,13 @@
       "valid": ["mesada", "gabinete_interno"], "invalidMsg": "La libreta nueva va en la mesada o el casillero." },
     { "id": "marcadores", "name": "los marcadores indelebles", "sprite": "marcadores", "material": "plastico",
       "valid": ["mesada", "gabinete_interno"], "invalidMsg": "Los marcadores van en la mesada o el casillero." },
+    { "id": "calculadora", "name": "la calculadora de laboratorio", "sprite": "calculadora", "material": "plastico",
+      "valid": ["mesada", "gabinete_interno"], "invalidMsg": "La calculadora va en la mesada o el casillero." },
     { "id": "micropipeta", "name": "la primera micropipeta", "sprite": "micropipeta", "material": "plastico",
       "valid": ["mesada", "repisa_alta", "gabinete_interno"], "invalidMsg": "La micropipeta es delicada: a la mesada, el estante o el casillero." },
     { "id": "audifonos", "name": "los audífonos", "sprite": "audifonos", "material": "plastico",
       "valid": ["gabinete_interno"], "invalidMsg": "Los audífonos se guardan en el casillero." },
-    { "id": "cuaderno", "name": "el viejo cuaderno de campo", "sprite": "libreta", "material": "papel", "traveling": true,
+    { "id": "cuaderno", "name": "el viejo cuaderno de campo", "sprite": "cuaderno", "material": "papel", "traveling": true,
       "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "El cuaderno de campo sigue contigo: dale un lugar en el casillero o el estante.",
       "message": "El cuaderno de campo sigue contigo; ahora huele a laboratorio." },
     { "id": "erlenmeyer", "name": "el matraz", "sprite": "erlenmeyer", "material": "vidrio", "count": 2,

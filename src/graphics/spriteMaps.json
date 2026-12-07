@@ -730,6 +730,34 @@
       "............",
       "............",
       "............"
+    ],
+    "cuaderno": [
+      "............",
+      ".kkkkkkkkkk.",
+      ".kttttttttk.",
+      ".ktwwwwwwtk.",
+      ".ktwkkkkwtk.",
+      ".ktwwwwwwtk.",
+      ".kttttttttk.",
+      ".kTTTTTTTTk.",
+      ".kTTTyTTTTk.",
+      ".kkkkkkkkkk.",
+      "............",
+      "............"
+    ],
+    "schott": [
+      "............",
+      "....kkkk....",
+      "....kbbk....",
+      "....kbbk....",
+      "...kkkkkk...",
+      "...kggggk...",
+      "...kggggk...",
+      "...kgmmgk...",
+      "...kgwwgk...",
+      "...kgmmgk...",
+      "...kkkkkk...",
+      "............"
     ]
   }
 }

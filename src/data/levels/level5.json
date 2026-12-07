@@ -12,8 +12,8 @@
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
   ],
   "boxes": [
-    { "id": "caja1", "x": 50, "y": 234, "items": ["microscopio", "balanza", "espectrofotometro", "tesis", "placa"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["plantita", "microscopio_juguete", "peluche", "foto", "carta_final", "taza"] }
+    { "id": "caja1", "x": 50, "y": 234, "items": ["microscopio", "balanza", "espectrofotometro", "incubadora", "tesis", "placa"] },
+    { "id": "caja2", "x": 130, "y": 234, "items": ["plantita", "microscopio_juguete", "peluche", "foto", "postit", "carta_final", "taza"] }
   ],
   "items": [
     { "id": "microscopio", "name": "el microscopio binocular", "sprite": "microscopio", "material": "metal",
@@ -23,6 +23,8 @@
       "valid": ["mesada"], "invalidMsg": "La balanza analítica necesita la mesada principal." },
     { "id": "espectrofotometro", "name": "el espectrofotómetro", "sprite": "espectrofotometro", "material": "metal",
       "valid": ["mesada"], "invalidMsg": "El espectrofotómetro va en la mesada principal." },
+    { "id": "incubadora", "name": "la incubadora", "sprite": "incubadora", "material": "metal",
+      "valid": ["mesada"], "invalidMsg": "La incubadora va en la mesada principal, junto al resto del equipo." },
     { "id": "plantita", "name": "las macetas", "sprite": "plantita", "material": "papel", "count": 2,
       "valid": ["repisa_alta"], "invalidMsg": "Las macetas buscan la luz del ventanal." },
     { "id": "tesis", "name": "la tesis empastada", "sprite": "tesis", "material": "papel",
@@ -39,6 +41,8 @@
     { "id": "foto", "name": "la foto polaroid", "sprite": "polaroid", "material": "papel", "traveling": true,
       "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "La foto merece la vitrina o el escritorio.",
       "message": "Nosotros, en el lugar que construiste." },
+    { "id": "postit", "name": "los post-its", "sprite": "postit", "material": "papel", "traveling": true,
+      "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "Los post-its se quedan en la vitrina o en tu escritorio." },
     { "id": "carta_final", "name": "la carta final", "sprite": "carta_final", "material": "papel",
       "valid": ["escritorio_personal"], "invalidMsg": "La carta final descansa en el centro del escritorio.",
       "message": "Siempre admirándote." },
