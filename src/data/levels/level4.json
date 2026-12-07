@@ -46,9 +46,9 @@
     { "id": "taza", "name": "la taza favorita", "sprite": "taza", "material": "vidrio", "traveling": true,
       "valid": ["escritorio_personal"], "invalidMsg": "La taza se queda en el escritorio de tesis, lejos de los reactivos.",
       "message": "La misma taza de la clase, ahora en la tesis." },
-    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere el escritorio o la repisa.",
-      "message": "Sigue ahí, cuidando tus desvelos." }
+    { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Kika prefiere el escritorio o la repisa.",
+      "message": "Kika sigue ahí, cuidando tus desvelos." }
   ],
   "ending": {
     "title": "Nota de tesis #4",

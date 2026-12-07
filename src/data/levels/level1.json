@@ -12,7 +12,7 @@
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["lupa", "frasco_hojas", "frasco_piedras", "microscopio_juguete", "vaso_crayones"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "dibujo_celula", "lampara_noche", "frasco"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "dibujo_celula", "dibujo_laboratorio", "dibujo_kika", "lampara_noche", "frasco"] }
   ],
   "items": [
     { "id": "lupa", "name": "la lupa de plástico", "sprite": "lupa", "material": "plastico", "traveling": true,
@@ -35,12 +35,16 @@
     { "id": "libro_animales", "name": "el libro de bichos", "sprite": "libro_animales", "material": "papel", "traveling": true,
       "valid": ["repisa_alta"], "invalidMsg": "El libro de bichos merece su lugar en la repisa.",
       "message": "Las páginas que más se abrieron." },
-    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere el escritorio o la repisa.",
-      "message": "El microbio que te acompaña desde el primer día." },
+    { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Kika prefiere el escritorio o la repisa.",
+      "message": "Kika, la gatita calicó que te acompaña desde el primer día." },
     { "id": "dibujo_celula", "name": "el dibujo de la célula", "sprite": "dibujo_celula", "material": "papel",
       "valid": ["tablero"], "invalidMsg": "El dibujo va en el tablero de corcho, con las chinchetas.",
       "message": "Un dibujo de una célula... o de una flor con patas." },
+    { "id": "dibujo_laboratorio", "name": "el dibujo del laboratorio", "sprite": "dibujo_laboratorio", "material": "papel",
+      "valid": ["tablero"], "invalidMsg": "El dibujo del laboratorio va en el tablero de corcho, firmado con una E." },
+    { "id": "dibujo_kika", "name": "el dibujo de Kika", "sprite": "dibujo_kika", "material": "papel",
+      "valid": ["tablero"], "invalidMsg": "El dibujo de Kika va en el tablero, junto a los demás dibujos." },
     { "id": "lampara_noche", "name": "la lamparita de noche", "sprite": "lampara_noche", "material": "metal",
       "valid": ["escritorio_personal"], "invalidMsg": "La lamparita va en una esquina del escritorio." }
   ],

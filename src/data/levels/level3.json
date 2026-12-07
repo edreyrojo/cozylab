@@ -14,7 +14,7 @@
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["pila_cuadernos", "caja_plumones", "borrador_pizarron", "sellos", "maqueta_adn", "maqueta_celula"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["lupa", "libro_animales", "taza", "folder_planeacion", "peluche"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["lupa", "libro_animales", "taza", "folder_planeacion", "peluche", "dibujo_cohete"] }
   ],
   "items": [
     { "id": "pila_cuadernos", "name": "la pila de cuadernos", "sprite": "pila_cuadernos", "material": "papel", "count": 2, "stackable": true,
@@ -40,9 +40,12 @@
       "message": "La taza que sobrevive al horario escolar." },
     { "id": "folder_planeacion", "name": "la carpeta de planeación", "sprite": "folder_planeacion", "material": "papel",
       "valid": ["escritorio_personal"], "invalidMsg": "La carpeta con horarios y exámenes va en el escritorio." },
-    { "id": "peluche", "name": "el peluche", "sprite": "peluche", "material": "papel", "traveling": true,
-      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "El peluche prefiere el escritorio o el estante.",
-      "message": "También vino a clase, escondido en tu bolsa." }
+    { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Kika prefiere el escritorio o el estante.",
+      "message": "Kika también vino a clase, escondida en tu bolsa." },
+    { "id": "dibujo_cohete", "name": "el dibujo del cohete", "sprite": "dibujo_cohete", "material": "papel",
+      "valid": ["pizarron", "escritorio_personal"], "invalidMsg": "El dibujo del cohete va en la repisa del pizarrón o en el escritorio.",
+      "message": "Un cohete dibujado de niña. La firma sigue ahí: E." }
   ],
   "ending": {
     "title": "Nota de clase #3",

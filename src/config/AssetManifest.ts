@@ -21,6 +21,8 @@ export const ASSET_KEYS: string[] = [
   'frasco_hojas', 'frasco_piedras', 'vaso_crayones', 'dibujo_celula', 'lampara_noche', 'mochila',
   'pila_cuadernos', 'caja_plumones', 'borrador_pizarron', 'maqueta_celula', 'folder_planeacion', 'minicentrifuga',
   'espectrofotometro', 'carta_final',
+  // Dibujos de infancia firmados "E."
+  'dibujo_laboratorio', 'dibujo_cohete', 'dibujo_kika',
   // UI global y cajas de laboratorio
   'caja_plastico_cerrada', 'caja_plastico_abierta',
   'hud_menu', 'hud_reset', 'hud_sound_on', 'hud_sound_off'

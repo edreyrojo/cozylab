@@ -185,7 +185,9 @@ para avisar si falta alguna clave, sin sobrescribir arte personalizado.
 El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
 los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `frasco`, `vaso_crayones`,
-`dibujo_celula` y `lampara_noche`.
+`dibujo_celula` y `lampara_noche`. El antiguo `peluche` es ahora **Kika**, una
+gatita calicó de ojos azul y verde. El tablero también puede llenarse con
+`dibujo_laboratorio` y `dibujo_kika`, dos dibujos infantiles firmados “E.”.
 
 El Nivel 2 usa el set universitario: pared de azulejos blancos y menta, piso de
 linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
@@ -195,8 +197,9 @@ casillero alto con balda, gancho y puerta. Añade `piseta`, `calculadora`,
 El Nivel 3 usa el set del salón: pizarrón verde con esquema de célula, ventana
 escolar, escritorio de profesora con dos cajones, librero didáctico de tres
 niveles y repisa del pizarrón. Añade `pila_cuadernos`, `caja_plumones`,
-`borrador_pizarron`, `maqueta_celula` y `folder_planeacion`. La repisa del
-pizarrón es un tipo de zona propio (`pizarron`).
+`borrador_pizarron`, `maqueta_celula`, `folder_planeacion` y `dibujo_cohete`,
+otro dibujo de infancia firmado “E.” que vuelve a aparecer en clase. La repisa
+del pizarrón es un tipo de zona propio (`pizarron`).
 
 El Nivel 4 usa el set de maestría: pared moderna blanca/gris azulado, mesada
 experimental con zona delimitada de bioseguridad, repisa metálica de reactivos,
