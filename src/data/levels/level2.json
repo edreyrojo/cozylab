@@ -11,7 +11,7 @@
     { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
   ],
   "boxes": [
-    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores", "micropipeta", "audifonos", "cuaderno", "calculadora"] },
+    { "id": "caja1", "x": 50, "y": 234, "items": ["bata", "gafas", "libreta", "marcadores", "micropipeta", "audifonos", "cuaderno", "calculadora", "dibujo_hoja"] },
     { "id": "caja2", "x": 130, "y": 234, "items": ["erlenmeyer", "probeta", "gradilla", "tubo", "piseta", "peluche", "botella", "mochila"] }
   ],
   "items": [
@@ -47,6 +47,9 @@
     { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
       "valid": ["gabinete_interno"], "invalidMsg": "Kika descansa en el casillero, lejos de los reactivos.",
       "message": "Kika sigue contigo, cuidando cada práctica." },
+    { "id": "dibujo_hoja", "name": "el dibujo de la hoja", "sprite": "dibujo_hoja", "material": "papel",
+      "valid": ["gabinete_interno", "repisa_alta"], "invalidMsg": "El dibujo de la hoja va en el casillero o en la repisa.",
+      "message": "Una hoja del campus que me recordó a ti. — E." },
     { "id": "botella", "name": "el termo de agua", "sprite": "botella", "material": "plastico",
       "valid": ["gabinete_interno"], "invalidMsg": "El termo de agua va dentro del casillero." },
     { "id": "mochila", "name": "la mochila", "sprite": "mochila", "material": "papel",
@@ -55,6 +58,6 @@
   "ending": {
     "title": "Nota de laboratorio #2",
     "message": "Las manos temblaban un poco con la primera micropipeta, pero ya sabías que este era tu lugar.",
-    "date": "Con todo mi cariño"
+    "date": "Con todo mi cariño, E."
   }
 }

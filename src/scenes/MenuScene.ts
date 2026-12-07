@@ -93,15 +93,17 @@ export class MenuScene extends Phaser.Scene {
     g.fillStyle(0xffffff, 0.55);
     [[16, 14], [28, 30], [166, 48], [10, 52], [138, 10], [70, 8]].forEach(([x, y]) => g.fillRect(x, y, 2, 2));
 
-    // Repisa con tres recuerdos del recorrido.
-    g.fillStyle(MENU.headerDeep, 1).fillRect(56, 74, 68, 2);
-    g.fillStyle(MENU.headerLight, 0.7).fillRect(56, 74, 68, 1);
+    // Repisa con recuerdos del recorrido y Kika cuidando el menú.
+    g.fillStyle(MENU.headerDeep, 1).fillRect(56, 74, 86, 2);
+    g.fillStyle(MENU.headerLight, 0.7).fillRect(56, 74, 86, 1);
     this.add.ellipse(72, 75, 20, 3, 0x2e2a36, 0.16);
     this.add.ellipse(90, 75, 20, 3, 0x2e2a36, 0.16);
     this.add.ellipse(108, 75, 20, 3, 0x2e2a36, 0.16);
+    this.add.ellipse(126, 75, 20, 3, 0x2e2a36, 0.16);
     this.add.image(72, 74, 'microscopio_juguete').setOrigin(0.5, 1).setScale(1);
     this.add.image(90, 74, 'erlenmeyer').setOrigin(0.5, 1).setScale(1);
     this.add.image(108, 74, 'plantita').setOrigin(0.5, 1).setScale(1);
+    this.add.image(126, 74, 'peluche').setOrigin(0.5, 1).setScale(1);
 
     this.add.text(GAME_W / 2, 16, 'COZY LAB', textStyle('#fff8e7', 24, true)).setOrigin(0.5);
     this.add.text(GAME_W / 2, 38, 'Unpacking', textStyle('#bfe6d9', 12)).setOrigin(0.5);
@@ -207,7 +209,7 @@ export class MenuScene extends Phaser.Scene {
     this.add.text(126, 291, 'Ayuda', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
       .setInteractive({ useHandCursor: true }).on('pointerdown', openHelp);
 
-    this.add.text(GAME_W / 2, 313, 'Hecho con cariño', textStyle('#b98a9a', 7)).setOrigin(0.5);
+    this.add.text(GAME_W / 2, 313, 'Hecho con cariño para Andy — E.', textStyle('#a85a72', 8)).setOrigin(0.5);
   }
 
   // ---------- Estado y selección ----------

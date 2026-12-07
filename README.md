@@ -192,7 +192,8 @@ gatita calicó de ojos azul y verde. El tablero también puede llenarse con
 El Nivel 2 usa el set universitario: pared de azulejos blancos y menta, piso de
 linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
 casillero alto con balda, gancho y puerta. Añade `piseta`, `calculadora`,
-`mochila` y el termo de agua, además de la gradilla y los tubos.
+`mochila` y el termo de agua, además de la gradilla y los tubos. El
+`dibujo_hoja`, firmado “E.”, aparece como una nota personal del campus.
 
 El Nivel 3 usa el set del salón: pizarrón verde con esquema de célula, ventana
 escolar, escritorio de profesora con dos cajones, librero didáctico de tres
@@ -204,15 +205,20 @@ del pizarrón es un tipo de zona propio (`pizarron`).
 El Nivel 4 usa el set de maestría: pared moderna blanca/gris azulado, mesada
 experimental con zona delimitada de bioseguridad, repisa metálica de reactivos,
 área limpia y escritorio de tesis. Añade el tablero personal para la foto y los
-post-its y la `minicentrifuga`. Las cajas son contenedores plásticos.
+post-its, la `minicentrifuga` y el `dibujo_adn`, un corazón de hélices firmado
+“E.”. Las cajas son contenedores plásticos.
 
 El Nivel 5 usa el set del laboratorio propio: pared luminosa, ventanal con
 plantas, mesada principal con gabinetes, vitrina de logros y escritorio para la
-carta final. Añade `incubadora`, `espectrofotometro` y `carta_final`.
+carta final. Añade `incubadora`, `espectrofotometro`, `carta_final` y el
+`dibujo_nosotros`, que cierra la serie de dibujos de “E.” junto a Kika.
 
 Los escenarios incluyen decoración ambiental (carteles, relojes, plantas,
 alfombras, luces y detalles de materiales) colocada fuera de las zonas de
 colocación, para que el cuarto se sienta habitado sin estorbar el juego.
+
+Kika, la gatita calicó, también aparece en la repisa del menú principal. El pie
+del menú y las notas finales están dedicados a Andy, con la firma “E.”.
 
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).

@@ -14,7 +14,7 @@
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["pipeta_set", "puntas", "petri", "vortex", "minicentrifuga", "hielera"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["schott", "cronometro", "laptop", "foto", "postit", "taza", "peluche"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["schott", "cronometro", "laptop", "foto", "postit", "taza", "peluche", "dibujo_adn"] }
   ],
   "items": [
     { "id": "pipeta_set", "name": "el carrusel de micropipetas", "sprite": "pipeta_set", "material": "plastico",
@@ -48,11 +48,13 @@
       "message": "La misma taza de la clase, ahora en la tesis." },
     { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
       "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Kika prefiere el escritorio o la repisa.",
-      "message": "Kika sigue ahí, cuidando tus desvelos." }
+      "message": "Kika sigue ahí, cuidando tus desvelos." },
+    { "id": "dibujo_adn", "name": "el dibujo de ADN", "sprite": "dibujo_adn", "material": "papel",
+      "valid": ["tablero", "escritorio_personal"], "invalidMsg": "El dibujo de ADN va en el tablero personal o en el escritorio." }
   ],
   "ending": {
     "title": "Nota de tesis #4",
     "message": "Entre protocolos, desvelos y resultados que al fin salen: qué orgullo verte crecer aquí.",
-    "date": "Con todo mi cariño"
+    "date": "Con todo mi cariño, E."
   }
 }

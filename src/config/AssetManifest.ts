@@ -23,6 +23,7 @@ export const ASSET_KEYS: string[] = [
   'espectrofotometro', 'carta_final',
   // Dibujos de infancia firmados "E."
   'dibujo_laboratorio', 'dibujo_cohete', 'dibujo_kika',
+  'dibujo_hoja', 'dibujo_adn', 'dibujo_nosotros',
   // UI global y cajas de laboratorio
   'caja_plastico_cerrada', 'caja_plastico_abierta',
   'hud_menu', 'hud_reset', 'hud_sound_on', 'hud_sound_off'
