@@ -28,12 +28,22 @@
     html, body { margin: 0; height: 100%; background: #2e2a36; overflow: hidden; overscroll-behavior: none;
       touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     body { font-family: 'VT323', 'Courier New', monospace; }
-    #game { width: 100%; height: 100%; height: 100dvh; }
+    /* Respeta el notch y la barra de gestos: el juego vive dentro del área segura. */
+    #game {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      right: env(safe-area-inset-right, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: env(safe-area-inset-left, 0px);
+    }
     canvas { display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
     #rotate {
       display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center;
       flex-direction: column; gap: 10px; background: #2e2a36; color: #f6efdc; text-align: center;
       font-family: 'VT323', 'Courier New', monospace; font-size: 28px; letter-spacing: 1px;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      box-sizing: border-box;
     }
     #rotate .icon { font-size: 56px; color: #a8dcc6; line-height: 1; }
     @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {

@@ -52,6 +52,9 @@ export class MenuScene extends Phaser.Scene {
   private ctaBg?: Phaser.GameObjects.Rectangle;
   private ctaText?: Phaser.GameObjects.Text;
   private soundIcon?: Phaser.GameObjects.Image;
+  private kika?: Phaser.GameObjects.Image;
+  private kikaBob?: Phaser.Tweens.Tween;
+  private kikaNote?: Phaser.GameObjects.Text;
 
   constructor() { super('Menu'); }
 
@@ -67,7 +70,7 @@ export class MenuScene extends Phaser.Scene {
     this.buildDetail();
     this.buildFooter();
 
-    this.input.on('pointerdown', () => audio.unlock());
+    this.input.on('pointerdown', () => { audio.unlock(); audio.startAmbient(); });
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-LEFT', () => this.moveSelection(-1));
     this.input.keyboard?.on('keydown-RIGHT', () => this.moveSelection(1));
@@ -103,7 +106,20 @@ export class MenuScene extends Phaser.Scene {
     this.add.image(72, 74, 'microscopio_juguete').setOrigin(0.5, 1).setScale(1);
     this.add.image(90, 74, 'erlenmeyer').setOrigin(0.5, 1).setScale(1);
     this.add.image(108, 74, 'plantita').setOrigin(0.5, 1).setScale(1);
-    this.add.image(126, 74, 'peluche').setOrigin(0.5, 1).setScale(1);
+    this.kika = this.add.image(126, 74, 'peluche').setOrigin(0.5, 1).setScale(1)
+      .setInteractive({ useHandCursor: true });
+    this.kika.on('pointerdown', () => {
+      audio.unlock();
+      if (Math.random() < 0.5) audio.meow(); else audio.purr();
+      if (!SaveManager.reduceMotion) {
+        this.tweens.add({
+          targets: this.kika, scaleX: 1.12, scaleY: 0.88,
+          duration: 90, yoyo: true, ease: 'Quad.easeOut'
+        });
+      }
+      this.showKikaNote();
+    });
+    this.setupKikaBob();
 
     this.add.text(GAME_W / 2, 16, 'COZY LAB', textStyle('#fff8e7', 24, true)).setOrigin(0.5);
     this.add.text(GAME_W / 2, 38, 'Unpacking', textStyle('#bfe6d9', 12)).setOrigin(0.5);
@@ -188,28 +204,49 @@ export class MenuScene extends Phaser.Scene {
 
     const toggleSound = () => {
       audio.unlock();
+      audio.startAmbient();
       audio.muted = !audio.muted;
       audio.place('plastico');
       this.soundIcon?.setTexture(audio.muted ? 'hud_sound_off' : 'hud_sound_on');
     };
-    const soundBg = this.add.rectangle(40, 291, 26, 26, MENU.cream)
+    const soundBg = this.add.rectangle(24, 291, 26, 26, MENU.cream)
       .setStrokeStyle(1, MENU.ink)
       .setInteractive({ useHandCursor: true });
-    this.soundIcon = this.add.image(40, 291, audio.muted ? 'hud_sound_off' : 'hud_sound_on').setScale(1.25);
+    this.soundIcon = this.add.image(24, 291, audio.muted ? 'hud_sound_off' : 'hud_sound_on').setScale(1.25);
     soundBg.on('pointerdown', toggleSound);
-    this.add.text(56, 291, 'Sonido', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
+    this.add.text(38, 291, 'Sonido', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
       .setInteractive({ useHandCursor: true }).on('pointerdown', toggleSound);
 
     const openHelp = () => { audio.unlock(); audio.carton(); this.showHelp(); };
-    const helpBg = this.add.rectangle(110, 291, 26, 26, MENU.cream)
+    const helpBg = this.add.rectangle(78, 291, 26, 26, MENU.cream)
       .setStrokeStyle(1, MENU.ink)
       .setInteractive({ useHandCursor: true });
-    this.add.text(110, 291, '?', textStyle('#4b4453', 14, true)).setOrigin(0.5);
+    this.add.text(78, 291, '?', textStyle('#4b4453', 14, true)).setOrigin(0.5);
     helpBg.on('pointerdown', openHelp);
-    this.add.text(126, 291, 'Ayuda', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
+    this.add.text(92, 291, 'Ayuda', textStyle('#5c5566', 9)).setOrigin(0, 0.5)
       .setInteractive({ useHandCursor: true }).on('pointerdown', openHelp);
 
-    this.add.text(GAME_W / 2, 313, 'Hecho con cariño para Andy — E.', textStyle('#a85a72', 8)).setOrigin(0.5);
+    const allDone = LEVELS.filter(l => l.ready).every(l => SaveManager.isCompleted(l.id));
+    const galleryBg = this.add.rectangle(132, 291, 26, 26, MENU.cream)
+      .setStrokeStyle(1, MENU.ink)
+      .setInteractive({ useHandCursor: true });
+    this.add.text(132, 291, 'E.', textStyle(allDone ? '#3f7f73' : '#9b8fa0', 13, true)).setOrigin(0.5);
+    const galleryLabel = this.add.text(146, 291, 'Cuaderno', textStyle(allDone ? '#5c5566' : '#9b8fa0', 8))
+      .setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
+    const openGallery = () => {
+      audio.unlock();
+      audio.place('papel');
+      if (!allDone) {
+        this.showMenuNote('Completa los 5 capítulos para abrir el cuaderno de E.');
+        return;
+      }
+      audio.stopAmbient();
+      this.scene.start('Gallery');
+    };
+    galleryBg.on('pointerdown', openGallery);
+    galleryLabel.on('pointerdown', openGallery);
+
+    this.add.text(GAME_W / 2, 313, 'Hecho con cariño para Mimo — E.', textStyle('#a85a72', 8)).setOrigin(0.5);
   }
 
   // ---------- Estado y selección ----------
@@ -305,7 +342,52 @@ export class MenuScene extends Phaser.Scene {
     // "Volver a jugar" debe empezar de cero: el save de un nivel completado
     // haría que el nivel se completara solo al cargarlo.
     if (SaveManager.isCompleted(lv.id)) SaveManager.resetLevel(lv.id);
+    audio.stopAmbient();
     this.scene.start('Level', { levelId: lv.id });
+  }
+
+  private setupKikaBob(): void {
+    this.kikaBob?.remove();
+    this.kikaBob = undefined;
+    if (!this.kika) return;
+    if (SaveManager.reduceMotion) { this.kika.setY(74); return; }
+    this.kikaBob = this.tweens.add({
+      targets: this.kika, y: 73, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+    });
+  }
+
+  private showKikaNote(): void {
+    const notes = [
+      'Mimo, Kika te manda un ronroneo.',
+      'Kika dice: respira, lo estás haciendo bien.',
+      'E. + Mimo + Kika.',
+      'Kika aprobó este laboratorio.',
+      'Un mimo para ti. — E.',
+      'Kika se acurruca en tu regazo.'
+    ];
+    this.showMenuNote(notes[Math.floor(Math.random() * notes.length)]);
+  }
+
+  private showMenuNote(msg: string): void {
+    this.kikaNote?.destroy();
+    const note = this.add.text(90, 92, msg, {
+      ...textStyle('#4b4453', 8),
+      backgroundColor: '#fff8e7ee',
+      padding: { x: 4, y: 2 },
+      wordWrap: { width: 150 },
+      align: 'center'
+    }).setOrigin(0.5, 1).setDepth(60);
+    this.kikaNote = note;
+    if (SaveManager.reduceMotion) {
+      this.time.delayedCall(2300, () => note.destroy());
+      return;
+    }
+    note.setAlpha(0);
+    this.tweens.add({ targets: note, alpha: 1, y: 90, duration: 160, ease: 'Quad.easeOut' });
+    this.time.delayedCall(2300, () => {
+      if (!note.active) return;
+      this.tweens.add({ targets: note, alpha: 0, y: 84, duration: 220, onComplete: () => note.destroy() });
+    });
   }
 
   // ---------- Bienvenida de primera vez ----------
@@ -321,13 +403,13 @@ export class MenuScene extends Phaser.Scene {
       .setInteractive();
     const band = this.add.rectangle(90, 75, 168, 54, MENU.header);
     const bandLine = this.add.rectangle(90, 101, 168, 1, MENU.headerLight, 0.5);
-    const title = this.add.text(90, 60, 'Bienvenida a Cozy Lab', textStyle('#fff8e7', 15, true)).setOrigin(0.5);
-    const subtitle = this.add.text(90, 80, 'Ordena cada capítulo a tu ritmo.', textStyle('#bfe6d9', 9)).setOrigin(0.5);
+    const title = this.add.text(90, 60, 'Para Mimo', textStyle('#fff8e7', 15, true)).setOrigin(0.5);
+    const subtitle = this.add.text(90, 80, 'Un pequeño laboratorio para ti. — E.', textStyle('#bfe6d9', 9)).setOrigin(0.5);
 
     const steps = [
       'Abre una caja.',
       'Arrastra cada objeto a su lugar.',
-      'La sombra verde significa que encaja.'
+      'Verde/OK = sí. Rojo/X = no.'
     ];
     const stepTexts: Phaser.GameObjects.GameObject[] = [];
     steps.forEach((line, i) => {
@@ -339,7 +421,7 @@ export class MenuScene extends Phaser.Scene {
       });
       stepTexts.push(badge, num, text);
     });
-    const note = this.add.text(90, 196, 'Puedes abrir la ayuda con el botón ?.', textStyle('#6f6579', 8)).setOrigin(0.5);
+    const note = this.add.text(90, 196, 'Kika te espera dentro. — E.', textStyle('#6f6579', 8)).setOrigin(0.5);
 
     const ctaShadow = this.add.rectangle(91, 227, 132, 24, MENU.ink, 0.16);
     const cta = this.add.rectangle(90, 225, 132, 24, MENU.header)
@@ -363,6 +445,7 @@ export class MenuScene extends Phaser.Scene {
       SaveManager.welcomeSeen = true;
       audio.unlock();
       audio.carton();
+      audio.stopAmbient();
       closeWelcome();
       this.scene.start('Level', { levelId: 1 });
     };
@@ -383,38 +466,84 @@ export class MenuScene extends Phaser.Scene {
 
     const c = this.add.container(0, 0).setDepth(100);
     const block = this.add.rectangle(0, 0, GAME_W, GAME_H, 0x2e2a36, 0.72).setOrigin(0).setInteractive();
-    const shadow = this.add.rectangle(92, 162, 172, 206, MENU.ink, 0.18);
-    const panel = this.add.rectangle(90, 160, 172, 206, MENU.cream)
+    const shadow = this.add.rectangle(92, 160, 176, 252, MENU.ink, 0.18);
+    const panel = this.add.rectangle(90, 158, 172, 252, MENU.cream)
       .setStrokeStyle(1, MENU.ink)
       .setInteractive();
-    const title = this.add.text(90, 76, 'Cómo jugar', textStyle('#4b4453', 16, true)).setOrigin(0.5);
+    const title = this.add.text(90, 46, 'Cómo jugar', textStyle('#4b4453', 16, true)).setOrigin(0.5);
 
     const lines = [
       '1. Abre una caja.',
       '2. Arrastra el objeto.',
       '3. La sombra marca dónde cae.',
       '4. Toca para girar.',
-      '5. Rojo = no va ahí.',
+      '5. Verde/OK = sí; rojo/X = no.',
       '6. Abre puertas tocándolas.'
     ];
-    const body = this.add.text(24, 94, lines.join('\n'), {
-      ...textStyle('#4b4453', 10), lineSpacing: 5, wordWrap: { width: 144 }
+    const body = this.add.text(24, 64, lines.join('\n'), {
+      ...textStyle('#4b4453', 10), lineSpacing: 4, wordWrap: { width: 144 }
     });
-    const info = this.add.text(90, 196, 'El progreso se guarda solo.', textStyle('#6f6579', 9)).setOrigin(0.5);
-    const divider = this.add.rectangle(90, 206, 148, 1, MENU.ink, 0.15).setOrigin(0.5);
+    const info = this.add.text(90, 164, 'El progreso se guarda solo.', textStyle('#6f6579', 9)).setOrigin(0.5);
+    const divider = this.add.rectangle(90, 176, 148, 1, MENU.ink, 0.15).setOrigin(0.5);
+
+    // Instalación como app (PWA). En iPhone se muestra la ruta manual.
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches
+      || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    const installBg = this.add.rectangle(90, 190, 148, 20, MENU.mint)
+      .setStrokeStyle(1, MENU.ink)
+      .setInteractive({ useHandCursor: true });
+    const installText = this.add.text(90, 190, standalone ? 'App instalada' : 'Instalar en el teléfono',
+      textStyle('#2f5f57', 9, true)).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const install = async () => {
+      audio.unlock();
+      if (standalone) return;
+      const prompt = (window as unknown as {
+        __installPrompt?: { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> };
+      }).__installPrompt;
+      if (prompt) {
+        installText.setText('Abriendo instalación...');
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        (window as unknown as { __installPrompt?: unknown }).__installPrompt = undefined;
+        installText.setText(choice.outcome === 'accepted' ? 'Instalada. ¡A jugar!' : 'Instalar en el teléfono');
+        audio.place('plastico');
+        return;
+      }
+      installText.setText('Compartir → Añadir a inicio');
+      audio.place('papel');
+    };
+    installBg.on('pointerdown', install);
+    installText.on('pointerdown', install);
+
+    // Preferencia de accesibilidad.
+    let motion = SaveManager.reduceMotion;
+    const motionBg = this.add.rectangle(90, 214, 148, 18, MENU.cream)
+      .setStrokeStyle(1, MENU.ink)
+      .setInteractive({ useHandCursor: true });
+    const motionText = this.add.text(90, 214, `Movimiento: ${motion ? 'reducido' : 'normal'}`,
+      textStyle('#5c5566', 9, true)).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    const toggleMotion = () => {
+      motion = !motion;
+      SaveManager.reduceMotion = motion;
+      motionText.setText(`Movimiento: ${motion ? 'reducido' : 'normal'}`);
+      this.setupKikaBob();
+      audio.place('plastico');
+    };
+    motionBg.on('pointerdown', toggleMotion);
+    motionText.on('pointerdown', toggleMotion);
 
     // Borrar el progreso pide un segundo toque para evitar accidentes.
     let closed = false;
     let armed = false;
     let disarm: Phaser.Time.TimerEvent | undefined;
-    const reset = this.add.text(90, 218, 'Borrar progreso', {
+    const reset = this.add.text(90, 238, 'Borrar progreso', {
       ...textStyle('#b96f55', 10), padding: { x: 8, y: 4 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     reset.on('pointerdown', () => {
       audio.unlock();
       if (!armed) {
         armed = true;
-        reset.setText('¿Seguro? Toca otra vez').setColor('#d85c5c');
+        reset.setText('¿Seguro? Se borra todo').setColor('#d85c5c');
         disarm = this.time.delayedCall(3000, () => {
           armed = false;
           if (!closed) reset.setText('Borrar progreso').setColor('#b96f55');
@@ -428,7 +557,7 @@ export class MenuScene extends Phaser.Scene {
       this.scene.restart();
     });
 
-    const close = this.add.text(90, 242, '¡A ordenar!', {
+    const close = this.add.text(90, 264, '¡A ordenar!', {
       ...textStyle('#fff8e7', 11, true), backgroundColor: '#3f7f73', padding: { x: 12, y: 5 }
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
@@ -443,6 +572,6 @@ export class MenuScene extends Phaser.Scene {
     block.on('pointerdown', closeHelp);
     this.input.keyboard?.once('keydown-ESC', closeHelp);
 
-    c.add([block, shadow, panel, title, body, info, divider, reset, close]);
+    c.add([block, shadow, panel, title, body, info, divider, installBg, installText, motionBg, motionText, reset, close]);
   }
 }

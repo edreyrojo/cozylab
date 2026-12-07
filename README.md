@@ -218,10 +218,23 @@ alfombras, luces y detalles de materiales) colocada fuera de las zonas de
 colocación, para que el cuarto se sienta habitado sin estorbar el juego.
 
 Kika, la gatita calicó, también aparece en la repisa del menú principal. El pie
-del menú y las notas finales están dedicados a Andy, con la firma “E.”.
+del menú y las notas finales están dedicados a Mimo, con la firma “E.”.
 
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).
+
+### Primera experiencia, accesibilidad y PWA
+
+- Bienvenida personalizada **“Para Mimo”**, firmada por E.
+- **Kika interactiva** en el menú: maullido/ronroneo, notas cariñosas y balanceo suave.
+- **Pistas de Kika** si pasan muchos segundos sin colocar objetos.
+- **Galería “El cuaderno de E.”** al completar los cinco capítulos, con los seis dibujos y sus notas.
+- **Polaroid final especial** con `dibujo_nosotros` y acceso directo al cuaderno.
+- **Instalación como app** desde la ayuda (`beforeinstallprompt` y ruta manual en iPhone).
+- **Zonas seguras** (`env(safe-area-inset-*)` + `viewport-fit=cover`) para notch y barra de gestos.
+- **Refuerzo para daltonismo**: sombra verde/roja más badge `OK`/`X`.
+- **Movimiento reducido** y confirmación de dos toques antes de borrar el progreso.
+- **Sonido procedural**: maullido, ronroneo, lápiz al colocar dibujos de E. y ambiente suave del menú.
 
 ### Textos y notas
 

@@ -45,7 +45,7 @@
       "message": "Kika también vino a clase, escondida en tu bolsa." },
     { "id": "dibujo_cohete", "name": "el dibujo del cohete", "sprite": "dibujo_cohete", "material": "papel",
       "valid": ["pizarron", "escritorio_personal"], "invalidMsg": "El dibujo del cohete va en la repisa del pizarrón o en el escritorio.",
-      "message": "Un cohete dibujado de niña. La firma sigue ahí: E." }
+      "message": "Un cohete dibujado de pequeño. La firma sigue ahí: E." }
   ],
   "ending": {
     "title": "Nota de clase #3",

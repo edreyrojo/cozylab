@@ -6,6 +6,7 @@ export class AudioManager {
   private ctx?: AudioContext;
   private master?: GainNode;
   private noiseBuf?: AudioBuffer;
+  private ambient?: { gain: GainNode; nodes: AudioNode[] };
   private _muted = SaveManager.muted;
 
   /** Llamar dentro de un gesto del usuario (los navegadores móviles lo exigen). */
@@ -70,6 +71,55 @@ export class AudioManager {
   cajon(): void { this.noise(0.22, 'lowpass', 500, 0.4, 150); this.tone(90, 0.2, 'sine', 0.15, 60); }
   error(): void { this.tone(190, 0.16, 'sine', 0.14, 140); }
   place(m: Material): void { this[m](); }
+
+  /** Maullido corto de Kika. */
+  meow(): void {
+    this.tone(520, 0.16, 'triangle', 0.16, 760);
+    this.tone(780, 0.14, 'sine', 0.08, 600, 0.05);
+    this.noise(0.05, 'bandpass', 1200, 0.04, 900);
+  }
+
+  /** Lápiz sobre papel para los dibujos de E. */
+  pencil(): void {
+    this.noise(0.12, 'highpass', 3200, 0.16, 5200);
+    this.noise(0.06, 'highpass', 4200, 0.09, 6000, 0.07);
+  }
+
+  /** Ronroneo muy suave. */
+  purr(): void {
+    this.tone(88, 0.45, 'sine', 0.07, 82);
+    this.tone(176, 0.4, 'triangle', 0.035, 168, 0.02);
+  }
+
+  /** Ambiente cálido de laboratorio, solo en el menú. */
+  startAmbient(): void {
+    if (!this.ctx || !this.master || this.ambient) return;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.018;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 420;
+    const o1 = this.ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 110;
+    const o2 = this.ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 110.4;
+    const o3 = this.ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 164.8;
+    const lfo = this.ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.1;
+    const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 0.004;
+    lfo.connect(lfoGain); lfoGain.connect(g.gain);
+    o1.connect(filter); o2.connect(filter); o3.connect(filter); filter.connect(g); g.connect(this.master);
+    o1.start(); o2.start(); o3.start(); lfo.start();
+    this.ambient = { gain: g, nodes: [o1, o2, o3, lfo, filter, lfoGain] };
+  }
+
+  stopAmbient(): void {
+    if (!this.ambient) return;
+    this.ambient.nodes.forEach(n => {
+      try { (n as OscillatorNode).stop?.(); } catch { /* no es un oscilador */ }
+      n.disconnect();
+    });
+    this.ambient.gain.disconnect();
+    this.ambient = undefined;
+  }
+
   victoria(): void { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.38, 'triangle', 0.22, undefined, i * 0.14)); }
 }
 

@@ -56,7 +56,10 @@ export class LevelScene extends Phaser.Scene {
   private trayHint!: Phaser.GameObjects.Text;
   private toastObj?: Phaser.GameObjects.Text;
   private dragLabel?: Phaser.GameObjects.Text;
+  private dragValidIcon?: Phaser.GameObjects.Text;
   private progressText?: Phaser.GameObjects.Text;
+  private lastActionAt = 0;
+  private hintCooldownUntil = 0;
   private boxKeys = { closed: 'caja_cerrada', open: 'caja_abierta' };
   private done = false;
   private resetArmed = false;
@@ -73,7 +76,8 @@ export class LevelScene extends Phaser.Scene {
     this.level = LEVELS.find(l => l.id === data.levelId)!;
     this.defs = new Map(); this.remaining = new Map(); this.boxes = new Map(); this.placed = new Map();
     this.doors = new Map(); this.curBox = undefined; this.trayIcons = []; this.toastObj = undefined;
-    this.dragLabel = undefined; this.progressText = undefined;
+    this.dragLabel = undefined; this.dragValidIcon = undefined; this.progressText = undefined;
+    this.lastActionAt = 0; this.hintCooldownUntil = 0;
     this.done = false; this.resetArmed = false;
     this.tutorialStep = 0; this.tutorialCard = undefined; this.tutorialText = undefined;
     this.tutorialStepText = undefined; this.tutorialRing = undefined; this.tutorialPlacedUid = undefined;
@@ -112,6 +116,12 @@ export class LevelScene extends Phaser.Scene {
         this.moveDragLabel(ox, oy);
       }
     });
+    this.dragValidIcon = this.add.text(0, 0, '', {
+      ...textStyle('#2f5f57', 9, true),
+      backgroundColor: '#fff8e7ee',
+      padding: { x: 3, y: 1 }
+    }).setOrigin(0.5, 0.5).setDepth(101).setVisible(false);
+    this.lastActionAt = this.time.now;
     this.restore();
     this.updateBoxes();
     this.renderTray();
@@ -130,6 +140,39 @@ export class LevelScene extends Phaser.Scene {
     }
     if (showTutorial) this.time.delayedCall(600, () => this.startTutorial());
     this.time.delayedCall(300, () => this.checkComplete());
+  }
+
+  /** Pista suave de Kika si el jugador lleva un rato sin colocar nada. */
+  update(time: number): void {
+    if (this.done || this.drag?.busy || this.tutorialStep > 0 || this.dragValidIcon?.visible) return;
+    if (!this.remaining.size) return;
+    if (time < this.hintCooldownUntil || time - this.lastActionAt < 28000) return;
+    this.lastActionAt = time;
+    this.hintCooldownUntil = time + 28000;
+    const hint = this.pickHint();
+    if (hint) this.toast(`Kika dice: ${hint}`, 3800, '#6f6579');
+  }
+
+  private pickHint(): string | undefined {
+    for (const list of this.remaining.values()) {
+      for (const uid of list) {
+        const def = this.defOf(uid);
+        const zone = this.level.zones.find(z => def.valid.includes(z.type));
+        if (zone) {
+          if (zone.door && !this.doors.get(zone.id)?.open) {
+            return `abre «${zone.label}» y coloca ${def.name}.`;
+          }
+          return `${def.name} va en la zona «${zone.label}».`;
+        }
+        const hostDef = this.level.items.find(i => i.hosts && def.valid.includes(i.hosts.type));
+        if (hostDef?.hosts) {
+          const host = [...this.placed.values()].find(p => p.def.id === hostDef.id && p.ok);
+          if (host) return `${def.name} va en ${hostDef.hosts.label}.`;
+          return `primero coloca ${hostDef.name}.`;
+        }
+      }
+    }
+    return undefined;
   }
 
   private bindKeyboard(): void {
@@ -1952,6 +1995,10 @@ export class LevelScene extends Phaser.Scene {
     const t = this.add.text(Phaser.Math.Clamp(x, 70, 110), Math.max(y - 26, 42), msg,
       { ...textStyle('#4b4453', 10), align: 'center', wordWrap: { width: 132 }, backgroundColor: '#d98aa0', padding: { x: 5, y: 4 } })
       .setOrigin(0.5).setDepth(210);
+    if (SaveManager.reduceMotion) {
+      this.time.delayedCall(2600, () => t.destroy());
+      return;
+    }
     this.tweens.add({ targets: t, y: t.y - 14, duration: 2600, ease: 'Sine.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, delay: 2300, duration: 600, onComplete: () => t.destroy() });
   }
@@ -1961,8 +2008,11 @@ export class LevelScene extends Phaser.Scene {
     if (this.drag.busy) return;
     audio.unlock(); audio.carton();
     this.curBox = id;
+    this.lastActionAt = this.time.now; this.hintCooldownUntil = 0;
     this.updateBoxes();
-    this.tweens.add({ targets: this.boxes.get(id)!.img, scaleY: 0.88, duration: 80, yoyo: true });
+    if (!SaveManager.reduceMotion) {
+      this.tweens.add({ targets: this.boxes.get(id)!.img, scaleY: 0.88, duration: 80, yoyo: true });
+    }
     this.renderTray();
     this.advanceTutorial(2);
   }
@@ -2089,7 +2139,14 @@ export class LevelScene extends Phaser.Scene {
 
   private preview(d: DragData, x: number, y: number): boolean {
     const r = this.resolve(this.defOf(d.uid), x, y, d.uid);
-    return !('reject' in r) && r.ok;
+    const ok = !('reject' in r) && r.ok;
+    // Refuerzo para daltonismo: además del verde/rojo, mostramos OK/X.
+    this.dragValidIcon
+      ?.setText(ok ? 'OK' : 'X')
+      .setColor(ok ? '#2f7d5a' : '#a83e3e')
+      .setPosition(x + 18, y - 2)
+      .setVisible(true);
+    return ok;
   }
 
   private makePlaced(uid: string, img: Phaser.GameObjects.Image, angle: number, alt: boolean): Placed {
@@ -2138,13 +2195,16 @@ export class LevelScene extends Phaser.Scene {
 
   private onTap(d: DragData): void {
     this.hideDragLabel();
+    this.dragValidIcon?.setVisible(false);
     if (d.kind === 'tray') { d.img.destroy(); d.icon?.setAlpha(1); return; }
     const p = this.placed.get(d.uid)!;
-    if (p.hostUid) this.tweens.add({ targets: p.img, y: p.img.y - 3, yoyo: true, duration: 70 });
+    if (p.hostUid) {
+      if (!SaveManager.reduceMotion) this.tweens.add({ targets: p.img, y: p.img.y - 3, yoyo: true, duration: 70 });
+    }
     else if (p.def.altSprite) { p.alt = !p.alt; p.img.setTexture(p.alt ? p.def.altSprite : p.def.sprite); }
     else if (!p.def.hosts) { p.angle = (p.angle + 90) % 360; p.img.setAngle(p.angle); }
     this.updateItemShadow(p);
-    audio.place(p.def.material);
+    if (p.def.sprite.startsWith('dibujo_')) audio.pencil(); else audio.place(p.def.material);
     this.revalidateAll();
     this.save();
     if (this.tutorialStep === 3) this.finishTutorial();
@@ -2152,6 +2212,7 @@ export class LevelScene extends Phaser.Scene {
 
   private onDrop(d: DragData, x: number, y: number): void {
     this.hideDragLabel();
+    this.dragValidIcon?.setVisible(false);
     const def = this.defOf(d.uid);
     const res = this.resolve(def, x, y, d.uid);
     if ('reject' in res) {
@@ -2178,12 +2239,15 @@ export class LevelScene extends Phaser.Scene {
     d.kids?.forEach(k => { k.p.img.setPosition(k.bx + dx, k.by + dy); this.settle(k.p); });
     p!.img.setPosition(res.x, res.y).setScale(PLACE_SCALE);
     this.settle(p!);
-    this.tweens.add({ targets: p!.img, scaleY: PLACE_SCALE * 0.85, duration: 60, yoyo: true });
+    if (!SaveManager.reduceMotion) {
+      this.tweens.add({ targets: p!.img, scaleY: PLACE_SCALE * 0.85, duration: 60, yoyo: true });
+    }
     this.revalidateAll();
-    audio.place(def.material);
+    if (def.sprite.startsWith('dibujo_')) audio.pencil(); else audio.place(def.material);
     this.buzz(res.ok ? 8 : 20);
     if (res.ok && def.message) this.floatMsg(res.x, res.y, def.message);
     else if (!res.ok) { this.toast(res.msg); audio.error(); }
+    if (res.ok) { this.lastActionAt = this.time.now; this.hintCooldownUntil = 0; }
     this.updateProgress();
     this.save();
     this.advanceTutorial(3, d.uid);
@@ -2209,7 +2273,9 @@ export class LevelScene extends Phaser.Scene {
     if (ok) p.img.clearTint().setAlpha(1);
     else {
       p.img.setTint(0xff9a9a).setAlpha(1);
-      p.pulse = this.tweens.add({ targets: p.img, alpha: 0.55, yoyo: true, repeat: -1, duration: 420 });
+      if (!SaveManager.reduceMotion) {
+        p.pulse = this.tweens.add({ targets: p.img, alpha: 0.55, yoyo: true, repeat: -1, duration: 420 });
+      }
     }
   }
 
@@ -2230,6 +2296,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Confeti pixelero al completar el nivel. */
   private celebrate(): void {
+    if (SaveManager.reduceMotion) return;
     const colors = [COLORS.mint, COLORS.pink, COLORS.blue, 0xf5d77e, COLORS.terra];
     for (let i = 0; i < 22; i++) {
       const r = this.add.rectangle(GAME_W / 2, GAME_H / 2 - 30, 2, 2, colors[i % colors.length])

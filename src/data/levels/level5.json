@@ -45,7 +45,7 @@
       "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "Los post-its se quedan en la vitrina o en tu escritorio." },
     { "id": "carta_final", "name": "la carta final", "sprite": "carta_final", "material": "papel",
       "valid": ["escritorio_personal"], "invalidMsg": "La carta final descansa en el centro del escritorio.",
-      "message": "Para Andy, mi bióloga favorita. — E." },
+      "message": "Para Mimo, mi bióloga favorita. — E." },
     { "id": "dibujo_nosotros", "name": "el dibujo de nosotros", "sprite": "dibujo_nosotros", "material": "papel",
       "valid": ["escritorio_personal", "vitrina"], "invalidMsg": "El dibujo de nosotros va en tu escritorio o en la vitrina." },
     { "id": "taza", "name": "la taza de siempre", "sprite": "taza", "material": "vidrio", "traveling": true,
@@ -53,7 +53,7 @@
   ],
   "ending": {
     "title": "Nota final",
-    "message": "Para Andy: de mirar hojas con una lupa a cambiar el mundo. — E.",
+    "message": "Para Mimo: de mirar hojas con una lupa a cambiar el mundo. — E.",
     "date": "Siempre admirándote, E."
   }
 }

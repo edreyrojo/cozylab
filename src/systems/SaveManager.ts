@@ -2,13 +2,13 @@ export interface SavedItem { x: number; y: number; angle: number; alt: boolean; 
 export interface LevelSave { items: Record<string, SavedItem>; doors: Record<string, boolean>; }
 interface Onboarding { welcomeSeen: boolean; tutorialDone: boolean; }
 interface SaveData {
-  version: 1; unlocked: number; completed: number[]; muted: boolean;
+  version: 1; unlocked: number; completed: number[]; muted: boolean; reduceMotion: boolean;
   levels: Record<string, LevelSave>; onboarding: Onboarding;
 }
 
 const KEY = 'cozylab.save.v1';
 const fresh = (): SaveData => ({
-  version: 1, unlocked: 1, completed: [], muted: false, levels: {},
+  version: 1, unlocked: 1, completed: [], muted: false, reduceMotion: false, levels: {},
   onboarding: { welcomeSeen: false, tutorialDone: false }
 });
 
@@ -41,6 +41,10 @@ export class SaveManager {
   }
   static get muted(): boolean { return this.d.muted; }
   static set muted(v: boolean) { this.d.muted = v; this.flush(); }
+
+  // Preferencia de accesibilidad: desactiva animaciones decorativas.
+  static get reduceMotion(): boolean { return this.d.reduceMotion ?? false; }
+  static set reduceMotion(v: boolean) { this.d.reduceMotion = v; this.flush(); }
 
   // ---------- Primera experiencia ----------
   static get welcomeSeen(): boolean { return this.d.onboarding?.welcomeSeen ?? false; }
