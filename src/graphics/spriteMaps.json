@@ -45,7 +45,7 @@
     "O": "#e8944f",
     "P": "#f6bd77"
   },
-  "hiRes": ["peluche", "dibujo_laboratorio", "dibujo_cohete", "dibujo_kika", "dibujo_hoja", "dibujo_adn", "dibujo_nosotros"],
+  "hiRes": ["peluche", "armadillo", "dibujo_laboratorio", "dibujo_cohete", "dibujo_kika", "dibujo_hoja", "dibujo_adn", "dibujo_nosotros"],
   "maps": {
     "bata_doblada": [
       "............",
@@ -710,6 +710,32 @@
       "kkwwwwwwwwwwwwwwwkkkwkkk",
       "kkkkkkkkkkkkkkkkkkkkkkkk",
       "kkkkkkkkkkkkkkkkkkkkkkkk"
+    ],
+    "armadillo": [
+      "........................",
+      "........................",
+      ".........kkkkkkkk.......",
+      ".......kkEEEEEEEEkk.....",
+      "......kEE1EEEEEEEEEk....",
+      ".....kEEEeEEeEEeEEEEk...",
+      "....kEEEEeEEeEEeEEEEEk..",
+      "...kEEEeEEeEEeEEEEEEEEk.",
+      "..kkEEEeEEeEEeEEEEEEEEEk",
+      ".kEEkEEEEEEEEEEEEEttttk.",
+      "kEEEkEEEEEEEEEEEEEttktk.",
+      "kEEEkEEEEEEEEEEEEEtpttk.",
+      ".kkkEEEEEEEEEEEEEEttttk.",
+      "...kEEEEEEEEEEEEEEkkkk..",
+      "...kcccccccccccccccck...",
+      "...kcccccccccccccccck...",
+      "...kkkkkkkkkkkkkkkkkk...",
+      "....keek..keek..keek....",
+      "....kkkk..kkkk..kkkk....",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
     ],
     "dibujo_hoja": [
       "kkkkkkkkkkkkkkkkkkkkkkkk",

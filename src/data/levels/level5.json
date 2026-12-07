@@ -4,16 +4,24 @@
   "subtitle": "El futuro que construiste",
   "ready": true,
   "boxStyle": "plastico",
+  "rooms": [
+    { "id": "main", "label": "El laboratorio", "kind": "main" },
+    { "id": "office", "label": "La oficina", "kind": "office" }
+  ],
   "zones": [
     { "id": "ventanal", "type": "repisa_alta", "label": "ventanal", "x": 8, "y": 28, "w": 164, "h": 32 },
     { "id": "mesada", "type": "mesada", "label": "mesada principal", "x": 8, "y": 66, "w": 164, "h": 48 },
     { "id": "vitrina", "type": "vitrina", "label": "vitrina de logros", "x": 8, "y": 130, "w": 76, "h": 74 },
     { "id": "rincon", "type": "escritorio_personal", "label": "tu escritorio", "x": 96, "y": 130, "w": 76, "h": 40 },
-    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 },
+    { "id": "office_piso", "type": "piso", "label": "piso de la oficina", "room": "office", "x": 0, "y": 190, "w": 180, "h": 40 },
+    { "id": "office_escritorio", "type": "escritorio_personal", "label": "escritorio de la oficina", "room": "office", "x": 16, "y": 140, "w": 76, "h": 40 },
+    { "id": "office_repisa", "type": "repisa_alta", "label": "librero de la oficina", "room": "office", "x": 112, "y": 64, "w": 56, "h": 32 },
+    { "id": "office_vitrina", "type": "vitrina", "label": "vitrina de la oficina", "room": "office", "x": 12, "y": 64, "w": 64, "h": 70 }
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["microscopio", "balanza", "espectrofotometro", "incubadora", "tesis", "placa"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["plantita", "microscopio_juguete", "peluche", "foto", "postit", "carta_final", "dibujo_nosotros", "taza"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["plantita", "microscopio_juguete", "peluche", "armadillo", "foto", "postit", "carta_final", "dibujo_nosotros", "taza"] }
   ],
   "items": [
     { "id": "microscopio", "name": "el microscopio binocular", "sprite": "microscopio", "material": "metal",
@@ -38,6 +46,8 @@
     { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
       "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "Kika prefiere la vitrina o tu escritorio.",
       "message": "Kika, la gatita que vio nacer todo esto." },
+    { "id": "armadillo", "name": "Tato, el armadillo", "sprite": "armadillo", "material": "papel", "traveling": true,
+      "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "Tato prefiere la vitrina o tu escritorio." },
     { "id": "foto", "name": "la foto polaroid", "sprite": "polaroid", "material": "papel", "traveling": true,
       "valid": ["vitrina", "escritorio_personal"], "invalidMsg": "La foto merece la vitrina o el escritorio.",
       "message": "Nosotros, en el lugar que construiste." },

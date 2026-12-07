@@ -40,10 +40,24 @@ interface DragData {
 interface Door {
   img: Phaser.GameObjects.Image; zone: ZoneDef; open: boolean;
 }
+interface RoomRuntime {
+  id: string; label: string; kind: string; zones: ZoneDef[];
+}
 type Res = { reject: string } | { x: number; y: number; ok: boolean; msg: string; hostUid?: string; slot?: number };
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelDef;
+  private rooms: RoomRuntime[] = [];
+  private worldZones: ZoneDef[] = [];
+  private zoneRooms = new Map<string, RoomRuntime>();
+  private drawingRoom?: RoomRuntime;
+  private currentRoom = 0;
+  private roomDots: Phaser.GameObjects.Arc[] = [];
+  private roomBackground?: Phaser.GameObjects.Rectangle;
+  private uiLayer?: Phaser.GameObjects.Container;
+  private panning = false;
+  private panStartX = 0;
+  private panStartScroll = 0;
   private validator!: PlacementValidator;
   private drag!: DragSystem<DragData>;
   private defs = new Map<string, ItemDef>();
@@ -81,14 +95,54 @@ export class LevelScene extends Phaser.Scene {
     this.done = false; this.resetArmed = false;
     this.tutorialStep = 0; this.tutorialCard = undefined; this.tutorialText = undefined;
     this.tutorialStepText = undefined; this.tutorialRing = undefined; this.tutorialPlacedUid = undefined;
+
+    // Salas: las zonas sin `room` pertenecen a la sala principal.
+    const roomDefs = this.level.rooms?.length
+      ? this.level.rooms
+      : [{ id: 'main', label: this.level.title, kind: 'main' }];
+    const byId = new Map<string, RoomRuntime>();
+    this.rooms = roomDefs.map(r => {
+      const room: RoomRuntime = {
+        id: r.id,
+        label: r.label,
+        kind: r.kind ?? (r.id === 'main' ? 'main' : 'side'),
+        zones: []
+      };
+      byId.set(room.id, room);
+      return room;
+    });
+    this.zoneRooms = new Map();
+    this.worldZones = [];
+    this.level.zones.forEach(z => {
+      const rid = z.room ?? 'main';
+      const room = byId.get(rid) ?? this.rooms[0];
+      const local = { ...z, room: room.id };
+      room.zones.push(local);
+      this.zoneRooms.set(z.id, room);
+    });
+    this.rooms.forEach((room, i) => {
+      room.zones.forEach(z => {
+        this.worldZones.push({ ...z, x: z.x + i * GAME_W, room: room.id });
+      });
+    });
+    this.currentRoom = 0;
+    this.panning = false;
+    this.roomDots = [];
+    this.roomBackground = undefined;
   }
 
   create(): void {
-    this.cameras.main.setZoom(RENDER_SCALE).centerOn(GAME_W / 2, GAME_H / 2);
+    const worldW = Math.max(GAME_W, this.rooms.length * GAME_W);
+    this.cameras.main.setZoom(RENDER_SCALE).setBounds(0, 0, worldW, GAME_H);
+    this.cameras.main.centerOn(GAME_W / 2, GAME_H / 2);
     const L = this.level;
     // La capa de fondo también captura clics: así nunca se cuela un botón
     // del menú que haya quedado activo detrás de la escena del nivel.
-    this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.wall).setOrigin(0).setInteractive();
+    this.roomBackground = this.add.rectangle(0, 0, worldW, GAME_H, COLORS.wall)
+      .setOrigin(0).setDepth(-1).setInteractive();
+    this.roomBackground.on('pointerdown', (p: Phaser.Input.Pointer) => this.startPan(p));
+    // La UI vive en una capa que sigue al viewport, así queda fija al deslizar.
+    this.uiLayer = this.add.container(0, 0).setDepth(60);
     if (this.scene.isActive('Menu')) this.scene.stop('Menu');
     L.items.forEach(i => this.defs.set(i.id, i));
     // Contador global por definición: los uid son únicos aunque el mismo
@@ -106,7 +160,8 @@ export class LevelScene extends Phaser.Scene {
     this.drawRoom();
     this.drawBoxes();
     this.drawHud();
-    this.validator = new PlacementValidator(L.zones);
+    this.setupRoomSwipe();
+    this.validator = new PlacementValidator(this.worldZones);
     this.drag = new DragSystem<DragData>(this, {
       onTap: d => this.onTap(d),
       onDrop: (d, x, y) => this.onDrop(d, x, y),
@@ -139,11 +194,19 @@ export class LevelScene extends Phaser.Scene {
       });
     }
     if (showTutorial) this.time.delayedCall(600, () => this.startTutorial());
+    if (this.rooms.length > 1) {
+      this.time.delayedCall(3600, () => {
+        if (!this.done && this.tutorialStep === 0) {
+          this.toast(`Desliza para explorar: ${this.rooms.map(r => r.label).join(' · ')}`, 3000);
+        }
+      });
+    }
     this.time.delayedCall(300, () => this.checkComplete());
   }
 
   /** Pista suave de Kika si el jugador lleva un rato sin colocar nada. */
   update(time: number): void {
+    if (this.uiLayer) this.uiLayer.x = this.cameras.main.worldView.x;
     if (this.done || this.drag?.busy || this.tutorialStep > 0 || this.dragValidIcon?.visible) return;
     if (!this.remaining.size) return;
     if (time < this.hintCooldownUntil || time - this.lastActionAt < 28000) return;
@@ -157,12 +220,13 @@ export class LevelScene extends Phaser.Scene {
     for (const list of this.remaining.values()) {
       for (const uid of list) {
         const def = this.defOf(uid);
-        const zone = this.level.zones.find(z => def.valid.includes(z.type));
+        const zone = this.worldZones.find(z => def.valid.includes(z.type));
         if (zone) {
+          const room = this.zoneRooms.get(zone.id)?.label;
           if (zone.door && !this.doors.get(zone.id)?.open) {
             return `abre «${zone.label}» y coloca ${def.name}.`;
           }
-          return `${def.name} va en la zona «${zone.label}».`;
+          return `${def.name} va en «${zone.label}»${room ? ` (${room})` : ''}.`;
         }
         const hostDef = this.level.items.find(i => i.hosts && def.valid.includes(i.hosts.type));
         if (hostDef?.hosts) {
@@ -197,14 +261,175 @@ export class LevelScene extends Phaser.Scene {
   private defOf(uid: string): ItemDef { return this.defs.get(uid.split('#')[0])!; }
 
   private drawRoom(): void {
-    this.drawAmbience();
-    if (this.level.id === 1) this.drawWindow();
-    this.level.zones.forEach(z => this.drawZoneBase(z));
-    this.level.zones.forEach(z => {
-      this.drawZoneArt(z);
-      if (z.door) this.makeDoor(z);
+    this.rooms.forEach((room, i) => {
+      this.drawingRoom = room;
+      const start = this.children.list.length;
+      if (room.kind === 'main') {
+        this.drawAmbience();
+        if (this.level.id === 1) this.drawWindow();
+      } else {
+        this.drawSideAmbience(room);
+      }
+      room.zones.forEach(z => this.drawZoneBase(z));
+      room.zones.forEach(z => {
+        this.drawZoneArt(z);
+        if (z.door) this.makeDoor(z);
+      });
+      if (room.kind === 'main') this.drawDecor();
+      else this.drawSideDecor(room);
+      const created = this.children.list.slice(start);
+      const container = this.add.container(i * GAME_W, 0, created);
+      container.setDepth(0.5);
     });
-    this.drawDecor();
+    this.drawingRoom = undefined;
+    this.drawRoomDots();
+  }
+
+  /** Pared y detalles propios de una sala secundaria. */
+  private drawSideAmbience(room: RoomRuntime): void {
+    const kind = room.kind;
+    if (kind === 'patio') {
+      const g = this.add.graphics().setDepth(0);
+      g.fillStyle(0xcfeaf2, 1).fillRect(0, 20, GAME_W, 170);
+      g.fillStyle(0xf5d77e, 1).fillCircle(150, 48, 12);
+      g.fillStyle(0xf5d77e, 0.2).fillCircle(150, 48, 18);
+      g.fillStyle(0xffffff, 0.85);
+      g.fillRect(20, 38, 18, 4); g.fillRect(24, 34, 10, 4);
+      g.fillRect(80, 50, 14, 3); g.fillRect(84, 47, 8, 3);
+      g.fillStyle(0xb5835a, 1).fillRect(0, 150, GAME_W, 2);
+      for (let x = 4; x < GAME_W; x += 12) g.fillStyle(0xdfb48c, 1).fillRect(x, 152, 4, 36);
+      g.fillStyle(0x84c7ae, 1).fillRect(0, 186, GAME_W, 4);
+    } else if (kind === 'prep') {
+      this.drawTileWall();
+      const g = this.add.graphics().setDepth(0.7);
+      g.fillStyle(0x5e9bc9, 0.25).fillRect(0, 20, GAME_W, 3);
+    } else if (kind === 'cold') {
+      this.drawModernLabWall();
+      const g = this.add.graphics().setDepth(0.7);
+      g.fillStyle(0x9cc7e8, 0.18).fillRect(0, 20, GAME_W, 170);
+      g.fillStyle(0xffffff, 0.5);
+      for (let i = 0; i < 12; i++) g.fillRect(10 + i * 14, 30 + (i % 4) * 18, 2, 1);
+    } else if (kind === 'office') {
+      this.drawLuminousLabWall();
+      const g = this.add.graphics().setDepth(0.7);
+      g.fillStyle(0xdfb48c, 0.35).fillRect(0, 20, GAME_W, 8);
+      g.fillStyle(0xb5835a, 0.3).fillRect(0, 28, GAME_W, 1);
+    } else {
+      const g = this.add.graphics().setDepth(0);
+      g.fillStyle(0xf6efdc, 1).fillRect(0, 20, GAME_W, 170);
+    }
+    this.drawRoomSign(room);
+  }
+
+  private drawRoomSign(room: RoomRuntime): void {
+    const w = Math.min(150, Math.max(52, room.label.length * 5 + 12));
+    this.add.rectangle(90, 34, w, 14, 0x7d5133).setStrokeStyle(1, 0x4b4453);
+    this.add.text(90, 27, room.label, textStyle('#fff8e7', 8, true)).setOrigin(0.5, 0);
+  }
+
+  private drawSideDecor(room: RoomRuntime): void {
+    const fy = this.floorY();
+    const px = room.kind === 'patio' ? 166 : room.kind === 'office' ? 100 : 6;
+    const g = this.add.graphics().setDepth(2);
+    g.fillStyle(INK, 0.12).fillRect(px - 5, fy - 1, 12, 3);
+    g.fillStyle(0xb96f55, 1).fillRect(px - 4, fy - 8, 8, 8);
+    g.fillStyle(0xd99a7e, 1).fillRect(px - 3, fy - 7, 6, 2);
+    g.fillStyle(0x6fbf9f, 1);
+    g.fillRect(px - 5, fy - 14, 3, 6); g.fillRect(px + 2, fy - 15, 3, 6);
+    g.fillRect(px - 2, fy - 17, 3, 8); g.fillRect(px + 1, fy - 13, 3, 5);
+    g.fillStyle(0xa8dcc6, 1);
+    g.fillRect(px - 4, fy - 13, 1, 3); g.fillRect(px + 3, fy - 14, 1, 3);
+
+    if (room.kind !== 'patio') {
+      const cg = this.add.graphics().setDepth(2);
+      cg.fillStyle(0xfff8e7, 1).fillCircle(94, 50, 6);
+      cg.lineStyle(1, 0x4b4453, 1).strokeCircle(94, 50, 6);
+      cg.lineStyle(1, 0x4b4453, 1);
+      cg.beginPath(); cg.moveTo(94, 50); cg.lineTo(94, 46); cg.strokePath();
+      cg.beginPath(); cg.moveTo(94, 50); cg.lineTo(97, 50); cg.strokePath();
+    }
+    if (room.kind === 'office') {
+      const fg = this.add.graphics().setDepth(2);
+      fg.fillStyle(0x7d5133, 1).fillRect(26, 44, 20, 18);
+      fg.fillStyle(0xfff8e7, 1).fillRect(28, 46, 16, 14);
+      fg.fillStyle(0xa8dcc6, 1).fillRect(30, 48, 12, 4);
+      fg.fillStyle(0xf5d77e, 1).fillRect(30, 54, 5, 5);
+    }
+  }
+
+  private drawRoomDots(): void {
+    this.roomDots = [];
+    if (this.rooms.length < 2) return;
+    const gap = 9;
+    const start = GAME_W / 2 - (this.rooms.length - 1) * gap / 2;
+    this.rooms.forEach((_, i) => {
+      const dot = this.add.circle(start + i * gap, 250, 2.5, 0x4b4453, 0.35).setDepth(65);
+      this.uiLayer?.add(dot);
+      this.roomDots.push(dot);
+    });
+    this.updateRoomDots();
+  }
+
+  private updateRoomDots(): void {
+    this.roomDots.forEach((dot, i) => {
+      const active = i === this.currentRoom;
+      dot.setFillStyle(active ? 0xf5d77e : 0x4b4453, active ? 1 : 0.3);
+      dot.setScale(active ? 1.4 : 1);
+    });
+  }
+
+  private setupRoomSwipe(): void {
+    if (this.rooms.length < 2) return;
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.movePan(p));
+    this.input.on('pointerup', () => this.endPan());
+    this.input.on('pointerupoutside', () => this.endPan());
+  }
+
+  private startPan(p: Phaser.Input.Pointer): void {
+    if (this.rooms.length < 2 || this.drag.busy || this.tutorialStep > 0) return;
+    if (p.worldY < 20 || p.worldY > 240) return;
+    this.panning = true;
+    this.panStartX = p.x;
+    this.panStartScroll = this.cameras.main.scrollX;
+  }
+
+  private movePan(p: Phaser.Input.Pointer): void {
+    if (!this.panning) return;
+    if (this.drag.busy) { this.panning = false; return; }
+    const dx = p.x - this.panStartX;
+    const offset = this.cameraOffsetX();
+    this.cameras.main.scrollX = Phaser.Math.Clamp(
+      this.panStartScroll - dx / RENDER_SCALE,
+      -offset,
+      (this.rooms.length - 1) * GAME_W - offset
+    );
+  }
+
+  private endPan(): void {
+    if (!this.panning) return;
+    this.panning = false;
+    const start = this.currentRoom;
+    const delta = this.cameras.main.worldView.x - start * GAME_W;
+    let idx = start;
+    if (delta > 45) idx = start + 1;
+    else if (delta < -45) idx = start - 1;
+    else idx = Math.round(this.cameras.main.worldView.x / GAME_W);
+    this.setRoom(idx);
+  }
+
+  /** Con zoom, el scrollX de la cámara no coincide con el borde visible. */
+  private cameraOffsetX(): number {
+    const cam = this.cameras.main;
+    return (cam.width - cam.width / cam.zoom) / 2;
+  }
+
+  private setRoom(index: number): void {
+    const idx = Phaser.Math.Clamp(index, 0, this.rooms.length - 1);
+    this.currentRoom = idx;
+    this.updateRoomDots();
+    const target = idx * GAME_W - this.cameraOffsetX();
+    if (SaveManager.reduceMotion) this.cameras.main.scrollX = target;
+    else this.tweens.add({ targets: this.cameras.main, scrollX: target, duration: 240, ease: 'Cubic.easeOut' });
   }
 
   private drawZoneBase(z: ZoneDef): void {
@@ -235,7 +460,10 @@ export class LevelScene extends Phaser.Scene {
 
   /** Línea del piso del nivel, para que patas y bases se apoyen ahí. */
   private floorY(): number {
-    const piso = this.level.zones.find(z => z.type === 'piso');
+    const room = this.drawingRoom ?? this.rooms[0];
+    const piso = room.zones.find(z => z.type === 'piso')
+      ?? this.rooms[0].zones.find(z => z.type === 'piso')
+      ?? this.level.zones.find(z => z.type === 'piso');
     // Los muebles se apoyan delante del zócalo, sobre los tablones.
     return piso ? piso.y + 5 : GAME_H - 100;
   }
@@ -1176,7 +1404,8 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(warm ? 0x7d5133 : cool ? 0x6f8a9a : FLOOR.baseDark, 0.55).fillRect(z.x, z.y + 4, z.w, 1);
     g.fillStyle(INK, 0.16).fillRect(z.x, z.y + 5, z.w, 4);
 
-    if (z.h >= 20 && !lab && !classRoom && !master) {
+    const isMainRoom = !this.drawingRoom || this.drawingRoom.kind === 'main';
+    if (isMainRoom && z.h >= 20 && !lab && !classRoom && !master) {
       const rw = Math.min(78, z.w * 0.52), rh = Math.min(15, z.h - 10);
       const cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 3;
       const topY2 = cy - rh / 2, botY2 = cy + rh / 2;
@@ -1843,30 +2072,41 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private drawBoxes(): void {
-    this.add.rectangle(0, 258, GAME_W, 62, COLORS.panel).setOrigin(0).setDepth(1);
-    this.add.rectangle(0, 258, GAME_W, 1, COLORS.ink, 0.4).setOrigin(0).setDepth(2);
-    this.trayHint = this.add.text(GAME_W / 2, 288, '', { ...textStyle('#4b4453', 10), align: 'center' }).setOrigin(0.5).setDepth(3);
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
+      this.uiLayer?.add(o);
+      return o;
+    };
+    add(this.add.rectangle(0, 258, GAME_W, 62, COLORS.panel).setOrigin(0).setDepth(30));
+    add(this.add.rectangle(0, 258, GAME_W, 1, COLORS.ink, 0.4).setOrigin(0).setDepth(31));
+    this.trayHint = add(this.add.text(GAME_W / 2, 288, '', { ...textStyle('#4b4453', 10), align: 'center' })
+      .setOrigin(0.5).setDepth(32));
     this.boxKeys = this.level.boxStyle === 'plastico'
       ? { closed: 'caja_plastico_cerrada', open: 'caja_plastico_abierta' }
       : { closed: 'caja_cerrada', open: 'caja_abierta' };
     this.level.boxes.forEach(b => {
-      const img = this.add.image(b.x, b.y, this.boxKeys.closed).setDepth(5).setInteractive({ useHandCursor: true });
+      const img = add(this.add.image(b.x, b.y, this.boxKeys.closed)
+        .setDepth(33).setInteractive({ useHandCursor: true }));
       img.on('pointerdown', () => this.openBox(b.id));
-      const label = this.add.text(b.x, b.y + 12, '', textStyle('#4b4453', 10)).setOrigin(0.5, 0).setDepth(5);
+      const label = add(this.add.text(b.x, b.y + 12, '', textStyle('#4b4453', 10))
+        .setOrigin(0.5, 0).setDepth(34));
       this.boxes.set(b.id, { img, label });
     });
   }
 
   private drawHud(): void {
-    this.add.rectangle(0, 0, GAME_W, 18, COLORS.mint).setOrigin(0).setDepth(60);
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
+      this.uiLayer?.add(o);
+      return o;
+    };
+    add(this.add.rectangle(0, 0, GAME_W, 18, COLORS.mint).setOrigin(0).setDepth(60));
     const icon = (key: string, x: number, fn: () => void) => {
-      const img = this.add.image(x, 9, key).setDepth(61).setInteractive({ useHandCursor: true });
+      const img = add(this.add.image(x, 9, key).setDepth(61).setInteractive({ useHandCursor: true }));
       img.on('pointerdown', () => { if (!this.drag.busy) { audio.unlock(); fn(); } });
       return img;
     };
     icon('hud_menu', 10, () => this.scene.start('Menu'));
-    this.progressText = this.add.text(GAME_W / 2, 9, `Nivel ${this.level.id}`, textStyle('#4b4453', 10))
-      .setOrigin(0.5).setDepth(61);
+    this.progressText = add(this.add.text(GAME_W / 2, 9, `Nivel ${this.level.id}`, textStyle('#4b4453', 10))
+      .setOrigin(0.5).setDepth(61));
     const snd = icon('hud_sound_on', 170, () => {
       audio.muted = !audio.muted;
       snd.setTexture(audio.muted ? 'hud_sound_off' : 'hud_sound_on');
@@ -1894,6 +2134,7 @@ export class LevelScene extends Phaser.Scene {
   private buildTutorialCard(): void {
     if (this.tutorialCard) return;
     const c = this.add.container(0, 0).setDepth(210);
+    this.uiLayer?.add(c);
     const shadow = this.add.rectangle(92, 198, 164, 52, INK, 0.16);
     const panel = this.add.rectangle(90, 196, 164, 52, COLORS.cream).setStrokeStyle(1, INK);
     const accent = this.add.rectangle(8, 170, 4, 52, COLORS.mintD).setOrigin(0);
@@ -1987,6 +2228,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.toastObj) { this.tweens.killTweensOf(this.toastObj); this.toastObj.destroy(); }
     const t = this.add.text(GAME_W / 2, 34, msg, { ...textStyle('#fffaf0', 10), align: 'center', wordWrap: { width: 150 }, backgroundColor: bg, padding: { x: 5, y: 4 } })
       .setOrigin(0.5, 0).setDepth(200);
+    this.uiLayer?.add(t);
     this.tweens.add({ targets: t, alpha: 0, delay: ms, duration: 300, onComplete: () => t.destroy() });
     this.toastObj = t;
   }
@@ -2036,15 +2278,16 @@ export class LevelScene extends Phaser.Scene {
       const x = 20 + (i % 6) * 28, y = 274 + Math.floor(i / 6) * 27;
       const f = this.textures.getFrame(def.sprite);
       const iconScale = f.width > 26 ? 0.75 : 1;
-      const icon = this.add.image(x, y, def.sprite).setScale(iconScale).setDepth(10);
+      const icon = this.add.image(x, y, def.sprite).setScale(iconScale).setDepth(35);
+      this.uiLayer?.add(icon);
       icon.setInteractive(this.hitArea(f, 4));
       icon.on('pointerdown', (p: Phaser.Input.Pointer) => {
         if (this.drag.busy) return;
         audio.unlock();
         icon.setAlpha(0.3);
-        const img = this.add.image(x, y, def.sprite).setScale(PLACE_SCALE).setDepth(100);
-        this.drag.begin(img, { kind: 'tray', uid, img, homeX: x, homeY: y, icon }, p, PLACE_SCALE);
-        this.showDragLabel(def, x, y);
+        const img = this.add.image(p.worldX, p.worldY, def.sprite).setScale(PLACE_SCALE).setDepth(100);
+        this.drag.begin(img, { kind: 'tray', uid, img, homeX: p.worldX, homeY: p.worldY, icon }, p, PLACE_SCALE);
+        this.showDragLabel(def, p.worldX, p.worldY);
       });
       this.trayIcons.push(icon);
     });
@@ -2072,7 +2315,9 @@ export class LevelScene extends Phaser.Scene {
 
   private moveDragLabel(x: number, y: number): void {
     if (!this.dragLabel) return;
-    this.dragLabel.setPosition(Phaser.Math.Clamp(x, 38, GAME_W - 38), Math.max(y - 16, 26));
+    const left = this.cameras.main.worldView.x + 38;
+    const right = this.cameras.main.worldView.x + GAME_W - 38;
+    this.dragLabel.setPosition(Phaser.Math.Clamp(x, left, right), Math.max(y - 16, 26));
   }
 
   private hideDragLabel(): void {
@@ -2298,13 +2543,15 @@ export class LevelScene extends Phaser.Scene {
   private celebrate(): void {
     if (SaveManager.reduceMotion) return;
     const colors = [COLORS.mint, COLORS.pink, COLORS.blue, 0xf5d77e, COLORS.terra];
+    const cx = this.cameras.main.midPoint.x;
+    const cy = this.cameras.main.midPoint.y;
     for (let i = 0; i < 22; i++) {
-      const r = this.add.rectangle(GAME_W / 2, GAME_H / 2 - 30, 2, 2, colors[i % colors.length])
+      const r = this.add.rectangle(cx, cy - 30, 2, 2, colors[i % colors.length])
         .setDepth(150).setAngle(Phaser.Math.Between(0, 45));
       const dx = Phaser.Math.Between(-70, 70);
       const dy = Phaser.Math.Between(-60, 10);
       this.tweens.add({
-        targets: r, x: GAME_W / 2 + dx, y: GAME_H / 2 - 30 + dy, angle: Phaser.Math.Between(180, 540),
+        targets: r, x: cx + dx, y: cy - 30 + dy, angle: Phaser.Math.Between(180, 540),
         alpha: 0, duration: Phaser.Math.Between(650, 1050), ease: 'Cubic.easeOut', onComplete: () => r.destroy()
       });
     }

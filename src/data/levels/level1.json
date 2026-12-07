@@ -4,15 +4,22 @@
   "subtitle": "Niñez · donde empezó la chispa",
   "ready": true,
   "boxStyle": "carton",
+  "rooms": [
+    { "id": "main", "label": "El rincón", "kind": "main" },
+    { "id": "patio", "label": "El patio", "kind": "patio" }
+  ],
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa de colores", "x": 8, "y": 28, "w": 80, "h": 34 },
     { "id": "tablero", "type": "tablero", "label": "tablero de corcho", "x": 96, "y": 26, "w": 72, "h": 44 },
     { "id": "escritorio", "type": "escritorio_personal", "label": "tu escritorio", "x": 8, "y": 100, "w": 112, "h": 48 },
-    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 },
+    { "id": "patio_piso", "type": "piso", "label": "piso del patio", "room": "patio", "x": 0, "y": 190, "w": 180, "h": 40 },
+    { "id": "patio_banco", "type": "escritorio_personal", "label": "banco del patio", "room": "patio", "x": 20, "y": 142, "w": 66, "h": 30 },
+    { "id": "patio_repisa", "type": "repisa_alta", "label": "repisa del patio", "room": "patio", "x": 108, "y": 64, "w": 56, "h": 30 }
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["lupa", "frasco_hojas", "frasco_piedras", "microscopio_juguete", "vaso_crayones"] },
-    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "dibujo_celula", "dibujo_laboratorio", "dibujo_kika", "lampara_noche", "frasco"] }
+    { "id": "caja2", "x": 130, "y": 234, "items": ["cuaderno", "libro_animales", "peluche", "armadillo", "dibujo_celula", "dibujo_laboratorio", "dibujo_kika", "lampara_noche", "frasco"] }
   ],
   "items": [
     { "id": "lupa", "name": "la lupa de plástico", "sprite": "lupa", "material": "plastico", "traveling": true,
@@ -38,6 +45,8 @@
     { "id": "peluche", "name": "Kika, la gatita", "sprite": "peluche", "material": "papel", "traveling": true,
       "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Kika prefiere el escritorio o la repisa.",
       "message": "Kika, la gatita calicó que te acompaña desde el primer día." },
+    { "id": "armadillo", "name": "Tato, el armadillo", "sprite": "armadillo", "material": "papel", "traveling": true,
+      "valid": ["escritorio_personal", "repisa_alta"], "invalidMsg": "Tato prefiere el escritorio o la repisa." },
     { "id": "dibujo_celula", "name": "el dibujo de la célula", "sprite": "dibujo_celula", "material": "papel",
       "valid": ["tablero"], "invalidMsg": "El dibujo va en el tablero de corcho, con las chinchetas.",
       "message": "Un dibujo de una célula... o de una flor con patas." },

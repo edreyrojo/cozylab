@@ -82,12 +82,33 @@ for (const { file, data: lv } of levels) {
     continue;
   }
 
+  const rooms = Array.isArray(lv.rooms) && lv.rooms.length
+    ? lv.rooms
+    : [{ id: 'main', label: 'Principal', kind: 'main' }];
+  const roomIds = new Set();
+  for (const room of rooms) {
+    const rtag = `${tag} sala "${room?.id ?? '?'}"`;
+    if (!room || typeof room.id !== 'string' || !room.id.trim()) error(`${rtag}: id vacío.`);
+    else if (roomIds.has(room.id)) error(`${rtag}: id duplicado.`);
+    else roomIds.add(room.id);
+    if (typeof room?.label !== 'string' || !room.label.trim()) error(`${rtag}: falta label.`);
+    if (room?.kind !== undefined && typeof room.kind !== 'string') error(`${rtag}: kind inválido.`);
+  }
+  for (const room of rooms) {
+    if (!room?.id) continue;
+    const rz = lv.zones.filter(z => (z.room ?? 'main') === room.id);
+    if (!rz.length) warn(`${tag}: la sala "${room.id}" no tiene zonas.`);
+    else if (!rz.some(z => z.type === 'piso')) warn(`${tag}: la sala "${room.id}" no tiene piso.`);
+  }
+
   const zoneIds = new Set();
   const zoneTypes = new Set();
   for (const z of lv.zones) {
     const ztag = `${tag} zona "${z.id ?? '?'}"`;
     if (!z.id || zoneIds.has(z.id)) error(`${ztag}: id vacío o duplicado.`);
     zoneIds.add(z.id);
+    const rid = z.room ?? 'main';
+    if (!roomIds.has(rid)) error(`${ztag}: room "${rid}" no existe en rooms.`);
     if (!KNOWN_ZONES.has(z.type)) error(`${ztag}: type "${z.type}" desconocido.`);
     zoneTypes.add(z.type);
     if (typeof z.label !== 'string' || !z.label.trim()) error(`${ztag}: falta label.`);
@@ -206,6 +227,7 @@ for (const { file, data: lv } of levels) {
     items: lv.items.length,
     objects: objectCount,
     boxes: lv.boxes.length,
+    rooms: rooms.length,
     messages
   });
 }
@@ -219,7 +241,7 @@ if (unused.length) warn(`Assets sin uso en niveles: ${unused.join(', ')}.`);
 
 console.log(`Validando ${levels.length} niveles...`);
 for (const s of summary) {
-  console.log(`  L${s.id} ${s.title}: ${s.items} defs, ${s.objects} objetos, ${s.boxes} cajas, ${s.messages} mensajes.`);
+  console.log(`  L${s.id} ${s.title}: ${s.items} defs, ${s.objects} objetos, ${s.boxes} cajas, ${s.rooms} salas, ${s.messages} mensajes.`);
 }
 if (warnings.length) {
   console.log('\nAvisos:');

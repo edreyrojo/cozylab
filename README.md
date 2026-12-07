@@ -186,39 +186,63 @@ El Nivel 1 usa el set de la infancia: ventana con cortina y sol, escritorio
 infantil con cajón lateral, repisa pintada, tablero de corcho, caja de cartón y
 los objetos `lupa`, `frasco_hojas`, `frasco_piedras`, `frasco`, `vaso_crayones`,
 `dibujo_celula` y `lampara_noche`. El antiguo `peluche` es ahora **Kika**, una
-gatita calicó de ojos azul y verde. El tablero también puede llenarse con
-`dibujo_laboratorio` y `dibujo_kika`, dos dibujos infantiles firmados “E.”.
+gatita calicó de ojos azul y verde. También aparece **Tato**, un peluche de
+armadillo. El tablero puede llenarse con `dibujo_laboratorio` y `dibujo_kika`,
+dos dibujos infantiles firmados “E.”. La segunda sala es **El patio**.
 
 El Nivel 2 usa el set universitario: pared de azulejos blancos y menta, piso de
 linóleo gris, mesada oscura con cajón y patas metálicas, estante metálico y
 casillero alto con balda, gancho y puerta. Añade `piseta`, `calculadora`,
 `mochila` y el termo de agua, además de la gradilla y los tubos. El
-`dibujo_hoja`, firmado “E.”, aparece como una nota personal del campus.
+`dibujo_hoja`, firmado “E.”, aparece como una nota personal del campus. La
+segunda sala es el **Cuarto de preparación**.
 
 El Nivel 3 usa el set del salón: pizarrón verde con esquema de célula, ventana
 escolar, escritorio de profesora con dos cajones, librero didáctico de tres
 niveles y repisa del pizarrón. Añade `pila_cuadernos`, `caja_plumones`,
 `borrador_pizarron`, `maqueta_celula`, `folder_planeacion` y `dibujo_cohete`,
 otro dibujo de infancia firmado “E.” que vuelve a aparecer en clase. La repisa
-del pizarrón es un tipo de zona propio (`pizarron`).
+del pizarrón es un tipo de zona propio (`pizarron`). La segunda sala es **La
+oficina**.
 
 El Nivel 4 usa el set de maestría: pared moderna blanca/gris azulado, mesada
 experimental con zona delimitada de bioseguridad, repisa metálica de reactivos,
 área limpia y escritorio de tesis. Añade el tablero personal para la foto y los
 post-its, la `minicentrifuga` y el `dibujo_adn`, un corazón de hélices firmado
-“E.”. Las cajas son contenedores plásticos.
+“E.”. Las cajas son contenedores plásticos. La segunda sala es la **Cámara de
+cultivos**.
 
 El Nivel 5 usa el set del laboratorio propio: pared luminosa, ventanal con
 plantas, mesada principal con gabinetes, vitrina de logros y escritorio para la
 carta final. Añade `incubadora`, `espectrofotometro`, `carta_final` y el
-`dibujo_nosotros`, que cierra la serie de dibujos de “E.” junto a Kika.
+`dibujo_nosotros`, que cierra la serie de dibujos de “E.” junto a Kika y Tato.
+La segunda sala es **La oficina**.
 
 Los escenarios incluyen decoración ambiental (carteles, relojes, plantas,
 alfombras, luces y detalles de materiales) colocada fuera de las zonas de
 colocación, para que el cuarto se sienta habitado sin estorbar el juego.
 
-Kika, la gatita calicó, también aparece en la repisa del menú principal. El pie
-del menú y las notas finales están dedicados a Mimo, con la firma “E.”.
+Kika, la gatita calicó, también aparece en la repisa del menú principal. Tato,
+el armadillo, viaja por L1, L2 y L5. El pie del menú y las notas finales están
+dedicados a Mimo, con la firma “E.”.
+
+### Salas y deslizamiento
+
+Cada nivel tiene dos salas contiguas. Se cambia de sala deslizando
+horizontalmente sobre el cuarto (no sobre un objeto o una caja): la cámara sigue
+el gesto y se ancla a la sala más cercana. Las cajas, la bandeja y el HUD quedan
+fijos arriba/abajo, y unos puntos indican en qué sala estás.
+
+- L1: El rincón · El patio.
+- L2: El laboratorio · Cuarto de preparación.
+- L3: El salón · La oficina.
+- L4: La mesada · Cámara de cultivos.
+- L5: El laboratorio · La oficina.
+
+Las salas secundarias reutilizan el lenguaje visual del nivel (azulejos, madera,
+luz fría, paneles cálidos) y añaden superficies de colocación propias. La
+arquitectura admite más salas añadiendo entradas a `rooms` y zonas con su
+`room`.
 
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).

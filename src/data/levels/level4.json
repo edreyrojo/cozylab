@@ -4,13 +4,21 @@
   "subtitle": "Investigación · tu etapa actual",
   "ready": true,
   "boxStyle": "plastico",
+  "rooms": [
+    { "id": "main", "label": "La mesada", "kind": "main" },
+    { "id": "cold", "label": "Cámara de cultivos", "kind": "cold" }
+  ],
   "zones": [
     { "id": "repisa", "type": "repisa_alta", "label": "repisa de reactivos", "x": 4, "y": 28, "w": 116, "h": 34 },
     { "id": "tablero", "type": "tablero", "label": "tablero personal", "x": 124, "y": 28, "w": 52, "h": 32 },
     { "id": "mesada", "type": "mesada", "label": "mesada experimental", "x": 8, "y": 70, "w": 164, "h": 48 },
     { "id": "gabinete", "type": "gabinete_interno", "label": "área limpia", "x": 8, "y": 130, "w": 76, "h": 74, "door": true },
     { "id": "rincon", "type": "escritorio_personal", "label": "escritorio de tesis", "x": 96, "y": 130, "w": 76, "h": 48 },
-    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 }
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 208, "w": 180, "h": 16 },
+    { "id": "cold_piso", "type": "piso", "label": "piso de cultivos", "room": "cold", "x": 0, "y": 190, "w": 180, "h": 40 },
+    { "id": "cold_mesada", "type": "mesada", "label": "mesada de cultivos", "room": "cold", "x": 12, "y": 104, "w": 104, "h": 42 },
+    { "id": "cold_repisa", "type": "repisa_alta", "label": "repisa de muestras", "room": "cold", "x": 12, "y": 56, "w": 70, "h": 30 },
+    { "id": "cold_gabinete", "type": "gabinete_interno", "label": "incubadora de cultivos", "room": "cold", "x": 130, "y": 72, "w": 42, "h": 106, "door": true }
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["pipeta_set", "puntas", "petri", "vortex", "minicentrifuga", "hielera"] },

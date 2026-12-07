@@ -4,13 +4,20 @@
   "subtitle": "Docencia · secundaria",
   "ready": true,
   "boxStyle": "carton",
+  "rooms": [
+    { "id": "main", "label": "El salón", "kind": "main" },
+    { "id": "office", "label": "La oficina", "kind": "office" }
+  ],
   "zones": [
     { "id": "pizarron", "type": "pizarron", "label": "repisa del pizarrón", "x": 4, "y": 74, "w": 120, "h": 24 },
     { "id": "estante1", "type": "repisa_alta", "label": "estante didáctico", "x": 124, "y": 92, "w": 52, "h": 30 },
     { "id": "estante2", "type": "repisa_alta", "label": "estante didáctico", "x": 124, "y": 122, "w": 52, "h": 30 },
     { "id": "estante3", "type": "repisa_alta", "label": "estante didáctico", "x": 124, "y": 152, "w": 52, "h": 30 },
     { "id": "escritorio", "type": "escritorio_personal", "label": "escritorio de profesora", "x": 4, "y": 104, "w": 112, "h": 48 },
-    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 }
+    { "id": "piso", "type": "piso", "label": "piso", "x": 0, "y": 190, "w": 180, "h": 28 },
+    { "id": "office_piso", "type": "piso", "label": "piso de la oficina", "room": "office", "x": 0, "y": 190, "w": 180, "h": 40 },
+    { "id": "office_escritorio", "type": "escritorio_personal", "label": "escritorio de la oficina", "room": "office", "x": 16, "y": 140, "w": 80, "h": 40 },
+    { "id": "office_repisa", "type": "repisa_alta", "label": "librero de la oficina", "room": "office", "x": 112, "y": 64, "w": 56, "h": 32 }
   ],
   "boxes": [
     { "id": "caja1", "x": 50, "y": 234, "items": ["pila_cuadernos", "caja_plumones", "borrador_pizarron", "sellos", "maqueta_adn", "maqueta_celula"] },
