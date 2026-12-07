@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_W, GAME_H, textStyle } from '../config/gameConfig';
 import { LEVELS } from '../data/levels';
+import { SaveManager } from '../systems/SaveManager';
 import { audio } from '../systems/AudioManager';
 
 /** Pantalla de cierre: foto polaroid con nota de diario de laboratorio. */
@@ -48,8 +49,13 @@ export class PolaroidModalScene extends Phaser.Scene {
 
     const goMenu = () => { this.scene.stop('Level'); this.scene.start('Menu'); };
     if (next) {
-      btn(252, 'Siguiente nivel', () => { this.scene.start('Level', { levelId: next.id }); });
-      this.input.keyboard?.on('keydown-ENTER', () => this.scene.start('Level', { levelId: next.id }));
+      const goNext = () => {
+        // Si el siguiente capítulo ya estaba completado, se rejuega desde cero.
+        if (SaveManager.isCompleted(next.id)) SaveManager.resetLevel(next.id);
+        this.scene.start('Level', { levelId: next.id });
+      };
+      btn(252, 'Siguiente nivel', goNext);
+      this.input.keyboard?.on('keydown-ENTER', goNext);
     } else {
       const final = L.id === LEVELS.length;
       const label = final ? `${LEVELS.length} / ${LEVELS.length} · Fin del recorrido` : 'Más niveles, próximamente';

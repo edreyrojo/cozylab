@@ -1452,11 +1452,24 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private resolve(def: ItemDef, x: number, y: number, selfUid: string): Res {
-    const zone = this.validator.zoneAt(x, y, this.hostZones(selfUid));
+    const extras = this.hostZones(selfUid);
+    let zone = this.validator.zoneAt(x, y, extras);
     if (!zone) return { reject: 'Eso no es una superficie. Busca una zona del cuarto.' };
+    let ev = this.validator.evaluate(def, zone);
+
+    // Un host (la gradilla) tiene prioridad para sus objetos, pero no debe
+    // tapar la superficie donde está apoyado. Si el objeto no encaja en el
+    // host, probamos la zona normal que queda debajo.
+    if (!ev.ok && zone.hostUid) {
+      const underneath = this.validator.zoneAt(x, y);
+      if (underneath) {
+        const underEv = this.validator.evaluate(def, underneath);
+        if (underEv.ok) { zone = underneath; ev = underEv; }
+      }
+    }
+
     const door = this.doors.get(zone.id);
     if (door && !door.open) return { reject: 'Primero abre la puerta: tócala.' };
-    const ev = this.validator.evaluate(def, zone);
 
     if (ev.ok && zone.hostUid) {
       const host = this.placed.get(zone.hostUid)!;
@@ -1488,8 +1501,10 @@ export class LevelScene extends Phaser.Scene {
   private makePlaced(uid: string, img: Phaser.GameObjects.Image, angle: number, alt: boolean): Placed {
     const def = this.defOf(uid);
     const f = this.textures.getFrame(def.sprite);
-    const p: Placed = { uid, def, img, ok: false, angle, alt };
-    img.setScale(PLACE_SCALE).setAngle(angle);
+    // Los hosts tienen huecos fijos: girarlos desalinearía sus objetos.
+    const safeAngle = def.hosts ? 0 : angle;
+    const p: Placed = { uid, def, img, ok: false, angle: safeAngle, alt };
+    img.setScale(PLACE_SCALE).setAngle(safeAngle);
     if (alt && def.altSprite) img.setTexture(def.altSprite);
     img.setInteractive(this.hitArea(f, 2));
     img.on('pointerdown', (ptr: Phaser.Input.Pointer) => this.startPlacedDrag(p, ptr));
@@ -1533,7 +1548,7 @@ export class LevelScene extends Phaser.Scene {
     const p = this.placed.get(d.uid)!;
     if (p.hostUid) this.tweens.add({ targets: p.img, y: p.img.y - 3, yoyo: true, duration: 70 });
     else if (p.def.altSprite) { p.alt = !p.alt; p.img.setTexture(p.alt ? p.def.altSprite : p.def.sprite); }
-    else { p.angle = (p.angle + 90) % 360; p.img.setAngle(p.angle); }
+    else if (!p.def.hosts) { p.angle = (p.angle + 90) % 360; p.img.setAngle(p.angle); }
     this.updateItemShadow(p);
     audio.place(p.def.material);
     this.revalidateAll();

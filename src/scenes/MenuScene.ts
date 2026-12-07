@@ -293,6 +293,9 @@ export class MenuScene extends Phaser.Scene {
     }
     audio.unlock();
     audio.carton();
+    // "Volver a jugar" debe empezar de cero: el save de un nivel completado
+    // haría que el nivel se completara solo al cargarlo.
+    if (SaveManager.isCompleted(lv.id)) SaveManager.resetLevel(lv.id);
     this.scene.start('Level', { levelId: lv.id });
   }
 
