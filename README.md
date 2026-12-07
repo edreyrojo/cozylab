@@ -202,6 +202,10 @@ El Nivel 5 usa el set del laboratorio propio: pared luminosa, ventanal con
 plantas, mesada principal con gabinetes, vitrina de logros y escritorio para la
 carta final. Añade `incubadora`, `espectrofotometro` y `carta_final`.
 
+Los escenarios incluyen decoración ambiental (carteles, relojes, plantas,
+alfombras, luces y detalles de materiales) colocada fuera de las zonas de
+colocación, para que el cuarto se sienta habitado sin estorbar el juego.
+
 El HUD pasó a iconos de 16×16 (`hud_menu`, `hud_reset`, `hud_sound_on`,
 `hud_sound_off`).
 

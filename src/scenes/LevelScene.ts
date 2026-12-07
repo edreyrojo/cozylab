@@ -159,6 +159,7 @@ export class LevelScene extends Phaser.Scene {
       this.drawZoneArt(z);
       if (z.door) this.makeDoor(z);
     });
+    this.drawDecor();
   }
 
   private drawZoneBase(z: ZoneDef): void {
@@ -1177,6 +1178,475 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  // ---------- Decoración de escenarios ----------
+  private drawDecor(): void {
+    switch (this.level.id) {
+      case 1: this.decorChildRoom(); break;
+      case 2: this.decorUniversityLab(); break;
+      case 3: this.decorClassroom(); break;
+      case 4: this.decorMasterLab(); break;
+      case 5: this.decorFinalLab(); break;
+    }
+  }
+
+  private addWallFrame(x: number, y: number, w: number, h: number, art: 'sun' | 'leaf' | 'photo' | 'award'): void {
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(INK, 0.12).fillRect(x + 2, y + 2, w, h);
+    g.fillStyle(0x7d5133, 1).fillRect(x, y, w, h);
+    g.fillStyle(0xf7f3e9, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
+    const cx = x + w / 2, cy = y + h / 2;
+    if (art === 'sun') {
+      g.fillStyle(0xf4d35e, 1).fillCircle(cx, cy - 1, Math.min(w, h) * 0.18);
+      g.lineStyle(1, 0xd99a7e, 0.8);
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a) * 6, cy - 1 + Math.sin(a) * 6);
+        g.lineTo(cx + Math.cos(a) * 9, cy - 1 + Math.sin(a) * 9);
+        g.strokePath();
+      }
+      g.fillStyle(0x6fbf9f, 0.7).fillRect(x + 4, y + h - 6, w - 8, 3);
+    } else if (art === 'leaf') {
+      g.fillStyle(0x6fbf9f, 1).fillEllipse(cx, cy, 9, 13);
+      g.fillStyle(0x4f8f78, 1).fillRect(cx - 1, cy + 3, 2, 7);
+      g.lineStyle(1, 0x4f8f78, 0.7);
+      g.beginPath(); g.moveTo(cx, cy - 4); g.lineTo(cx, cy + 8); g.strokePath();
+    } else if (art === 'photo') {
+      g.fillStyle(0x9cc7e8, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
+      g.fillStyle(0xf4d35e, 0.9).fillCircle(cx + 4, cy - 4, 3);
+      g.fillStyle(0xf2a7b8, 1).fillCircle(cx - 2, cy + 2, 4);
+      g.fillStyle(0xfff8e7, 1).fillRect(cx - 7, cy + 3, 14, 3);
+    } else {
+      g.fillStyle(0xf5d77e, 1).fillCircle(cx, cy - 1, 6);
+      g.fillStyle(0xd99a7e, 1).fillTriangle(cx - 5, cy + 4, cx + 5, cy + 4, cx, cy + 12);
+      g.fillStyle(0xfff8e7, 0.8).fillRect(cx - 3, cy - 4, 2, 3);
+    }
+    g.lineStyle(1, 0x7d5133, 0.55).strokeRect(x + 2, y + 2, w - 4, h - 4);
+  }
+
+  private addWallClock(x: number, y: number, r: number): void {
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(INK, 0.12).fillCircle(x + 1, y + 1, r);
+    g.fillStyle(0xf7f3e9, 1).fillCircle(x, y, r);
+    g.lineStyle(1, 0x7d5133, 1).strokeCircle(x, y, r);
+    g.fillStyle(INK, 1).fillRect(x - 1, y - Math.floor(r * 0.55), 2, Math.floor(r * 0.55));
+    g.fillRect(x, y - 1, Math.floor(r * 0.6), 2);
+    g.fillCircle(x, y, 1);
+    g.fillStyle(0xd85c5c, 0.8).fillCircle(x, y - r + 2, 1);
+  }
+
+  private addWallShelf(x: number, y: number, w: number): void {
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(INK, 0.1).fillRect(x + 2, y + 3, w, 3);
+    g.fillStyle(0x7d5133, 1).fillRect(x, y, w, 3);
+    g.fillStyle(0xdfb48c, 1).fillRect(x, y, w, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(x + 3, y + 3, 2, 5);
+    g.fillRect(x + w - 5, y + 3, 2, 5);
+    const colors = [0xf2a7b8, 0x9cc7e8, 0xf5d77e, 0x6fbf9f];
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle(colors[i], 1).fillRect(x + 5 + i * 5, y - 8 + (i % 2), 4, 8 - (i % 2));
+      g.fillStyle(0xffffff, 0.3).fillRect(x + 6 + i * 5, y - 7 + (i % 2), 1, 5);
+    }
+    g.fillStyle(0xb5835a, 1).fillRect(x + w - 12, y - 5, 6, 5);
+    g.fillStyle(0x6fbf9f, 1).fillCircle(x + w - 9, y - 7, 3);
+    g.fillStyle(0x4f8f78, 1).fillCircle(x + w - 12, y - 9, 2);
+  }
+
+  private addPoster(x: number, y: number, w: number, h: number, kind: 'safety' | 'space' | 'calendar'): void {
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(INK, 0.12).fillRect(x + 2, y + 2, w, h);
+    g.fillStyle(0xf7f3e9, 1).fillRect(x, y, w, h);
+    g.lineStyle(1, 0x8fa1ad, 0.8).strokeRect(x, y, w, h);
+    if (kind === 'safety') {
+      g.fillStyle(0xd85c5c, 1).fillRect(x, y, w, 8);
+      g.fillStyle(0xffffff, 1).fillRect(x + 3, y + 3, w - 6, 2);
+      g.fillStyle(0xf5d77e, 1).fillCircle(x + w / 2, y + 19, 6);
+      g.fillStyle(0x4b4453, 1).fillCircle(x + w / 2 - 3, y + 18, 2);
+      g.fillCircle(x + w / 2 + 3, y + 18, 2);
+      g.fillCircle(x + w / 2, y + 22, 2);
+      g.fillStyle(0x6f6579, 0.5).fillRect(x + 6, y + 28, w - 12, 1);
+      g.fillRect(x + 8, y + 31, w - 16, 1);
+    } else if (kind === 'space') {
+      g.fillStyle(0x2f3f4a, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
+      g.fillStyle(0xf5d77e, 1).fillCircle(x + w * 0.65, y + h * 0.38, 5);
+      g.fillStyle(0xd99a7e, 1).fillCircle(x + w * 0.32, y + h * 0.62, 4);
+      g.lineStyle(1, 0xf7f3e9, 0.5).strokeEllipse(x + w * 0.32, y + h * 0.62, 16, 5);
+      g.fillStyle(0xffffff, 0.8);
+      [[x + 8, y + 8], [x + w - 10, y + 10], [x + w - 8, y + h - 12], [x + 10, y + h - 10]].forEach(([sx, sy]) => g.fillRect(sx, sy, 1, 1));
+    } else {
+      g.fillStyle(0x6fbf9f, 1).fillRect(x, y, w, 7);
+      g.fillStyle(0xffffff, 0.8).fillRect(x + 3, y + 2, w - 6, 2);
+      g.lineStyle(1, 0x8fa1ad, 0.6);
+      for (let i = 1; i < 3; i++) {
+        g.beginPath(); g.moveTo(x + 4, y + 10 + i * 7); g.lineTo(x + w - 4, y + 10 + i * 7); g.strokePath();
+      }
+      g.fillStyle(0xd85c5c, 0.8).fillRect(x + 5, y + 12, 3, 3);
+      g.fillStyle(0x9cc7e8, 0.8).fillRect(x + 12, y + 19, 3, 3);
+    }
+  }
+
+  private addPottedPlant(x: number, y: number, s = 1, depth = 1.5): void {
+    const g = this.add.graphics().setDepth(depth);
+    g.fillStyle(INK, 0.15).fillEllipse(x, y + 2, 12 * s, 3 * s);
+    g.fillStyle(0xb5835a, 1).fillRect(x - 5 * s, y - 4 * s, 10 * s, 7 * s);
+    g.fillStyle(0xdfb48c, 1).fillRect(x - 5 * s, y - 4 * s, 10 * s, 1);
+    g.fillStyle(0x7d5133, 1).fillRect(x - 5 * s, y + 3 * s, 10 * s, 1);
+    g.fillStyle(0x4f8f78, 1).fillRect(x - 1, y - 12 * s, 2, 9 * s);
+    g.fillStyle(0x6fbf9f, 1).fillEllipse(x - 3 * s, y - 12 * s, 7 * s, 4 * s);
+    g.fillEllipse(x + 3 * s, y - 15 * s, 6 * s, 4 * s);
+    g.fillStyle(0xa8dcc6, 1).fillEllipse(x, y - 18 * s, 5 * s, 4 * s);
+    g.fillStyle(0xffffff, 0.3).fillRect(x - 3 * s, y - 3 * s, 1, 3);
+  }
+
+  private addStool(x: number, y: number, kind: 'wood' | 'metal' = 'wood', depth = 1.5): void {
+    const g = this.add.graphics().setDepth(depth);
+    const wood = kind === 'wood';
+    g.fillStyle(INK, 0.16).fillEllipse(x, y + 3, 22, 4);
+    g.fillStyle(wood ? 0x9b6b45 : 0x5f7a88, 1).fillRect(x - 8, y - 4, 16, 4);
+    g.fillStyle(wood ? 0xdfb48c : 0x8fa1ad, 1).fillRect(x - 8, y - 4, 16, 1);
+    g.fillStyle(wood ? 0x7d5133 : 0x3f4f5a, 1).fillRect(x - 7, y, 2, 10);
+    g.fillRect(x + 5, y, 2, 10);
+    g.fillStyle(wood ? 0x7d5133 : 0x3f4f5a, 0.7).fillRect(x - 7, y + 6, 14, 1);
+    g.fillStyle(wood ? 0xf2a7b8 : 0x84c7ae, 1).fillRect(x - 7, y - 6, 14, 2);
+    g.fillStyle(0xffffff, 0.25).fillRect(x - 6, y - 6, 12, 1);
+  }
+
+  private addChair(x: number, y: number, kind: 'wood' | 'metal' = 'wood', depth = 1.5): void {
+    const g = this.add.graphics().setDepth(depth);
+    const wood = kind === 'wood';
+    g.fillStyle(INK, 0.16).fillEllipse(x, y + 4, 24, 4);
+    g.fillStyle(wood ? 0x9b6b45 : 0x5f7a88, 1).fillRect(x - 9, y - 3, 18, 4);
+    g.fillStyle(wood ? 0xdfb48c : 0x8fa1ad, 1).fillRect(x - 9, y - 3, 18, 1);
+    g.fillStyle(wood ? 0xf2a7b8 : 0x84c7ae, 1).fillRect(x - 8, y - 5, 16, 2);
+    g.fillStyle(wood ? 0x7d5133 : 0x3f4f5a, 1).fillRect(x - 8, y + 1, 2, 12);
+    g.fillRect(x + 6, y + 1, 2, 12);
+    g.fillStyle(wood ? 0x7d5133 : 0x3f4f5a, 1).fillRect(x - 7, y - 22, 2, 19);
+    g.fillRect(x + 5, y - 22, 2, 19);
+    g.fillRect(x - 7, y - 22, 14, 3);
+    g.fillStyle(wood ? 0xdfb48c : 0x8fa1ad, 0.8).fillRect(x - 6, y - 19, 12, 12);
+    g.lineStyle(1, wood ? 0x9b6b45 : 0x5f7a88, 0.5).strokeRect(x - 6, y - 19, 12, 12);
+  }
+
+  private addBin(x: number, y: number, kind: 'metal' | 'paper' = 'metal', depth = 1.5): void {
+    const g = this.add.graphics().setDepth(depth);
+    const metal = kind === 'metal';
+    g.fillStyle(INK, 0.15).fillEllipse(x, y + 2, 18, 3);
+    g.fillStyle(metal ? 0x8fa1ad : 0xd9cdb6, 1).fillRect(x - 7, y - 12, 14, 14);
+    g.fillStyle(metal ? 0xb8c7cf : 0xeadcbf, 1).fillRect(x - 7, y - 12, 14, 2);
+    g.fillStyle(metal ? 0x5f7a88 : 0xb5835a, 1).fillRect(x - 8, y - 14, 16, 3);
+    g.fillStyle(0xffffff, 0.2).fillRect(x - 5, y - 10, 1, 9);
+    g.lineStyle(1, metal ? 0x5f7a88 : 0x9b8f7a, 0.5).strokeRect(x - 7, y - 12, 14, 14);
+    g.fillStyle(metal ? 0x5f7a88 : 0x9b8f7a, 1).fillRect(x - 2, y - 8, 4, 1);
+  }
+
+  private addRug(x: number, y: number, w: number, h: number, a: number, b: number, edge: number, depth = 1.45): void {
+    const g = this.add.graphics().setDepth(depth);
+    const backW = w * 0.84;
+    const x0 = x + (w - backW) / 2, x1 = x + (w + backW) / 2;
+    g.fillStyle(INK, 0.12).fillTriangle(x0 + 2, y + 2, x1 + 2, y + 2, x + w + 2, y + h + 2);
+    g.fillStyle(INK, 0.12).fillTriangle(x0 + 2, y + 2, x + w + 2, y + h + 2, x + 2, y + h + 2);
+    g.fillStyle(a, 1);
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath(); g.fillPath();
+    g.lineStyle(1, edge, 1);
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath(); g.strokePath();
+    g.fillStyle(b, 1);
+    g.beginPath(); g.moveTo(x0 + 4, y + 3); g.lineTo(x1 - 4, y + 3); g.lineTo(x + w - 5, y + h - 3); g.lineTo(x + 5, y + h - 3); g.closePath(); g.fillPath();
+    g.lineStyle(1, 0xffffff, 0.25);
+    g.beginPath(); g.moveTo(x0 + 7, y + 6); g.lineTo(x1 - 7, y + 6); g.lineTo(x + w - 8, y + h - 6); g.lineTo(x + 8, y + h - 6); g.closePath(); g.strokePath();
+    g.fillStyle(0xffffff, 0.4);
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      g.fillRect(x + 4 + t * (w - 10), y + h, 2, 2);
+      g.fillRect(x + 4 + t * (w - 10), y - 2, 2, 2);
+    }
+  }
+
+  private addSunbeam(points: number[][], color: number, alpha: number): void {
+    const g = this.add.graphics().setDepth(1.4);
+    g.fillStyle(color, alpha);
+    g.beginPath();
+    points.forEach(([x, y], i) => { if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+    g.closePath(); g.fillPath();
+  }
+
+  private addCorkNotes(board: ZoneDef): void {
+    const g = this.add.graphics().setDepth(1.35);
+    g.lineStyle(1, 0xb5835a, 0.7);
+    g.beginPath(); g.moveTo(board.x + 8, board.y + 8); g.lineTo(board.x + board.w - 8, board.y + 10); g.strokePath();
+    const notes = [
+      { x: board.x + 10, y: board.y + 14, w: 12, h: 8, c: 0x9cc7e8 },
+      { x: board.x + board.w - 24, y: board.y + 18, w: 14, h: 9, c: 0xf5d77e },
+      { x: board.x + board.w - 30, y: board.y + board.h - 14, w: 10, h: 8, c: 0xf2a7b8 }
+    ];
+    notes.forEach(n => {
+      g.fillStyle(0xffffff, 0.85).fillRect(n.x - 1, n.y - 1, n.w + 2, n.h + 2);
+      g.fillStyle(n.c, 1).fillRect(n.x, n.y, n.w, n.h);
+      g.fillStyle(0xffffff, 0.4).fillRect(n.x + 2, n.y + 2, n.w - 4, 1);
+      g.fillStyle(0xd85c5c, 1).fillRect(n.x + n.w / 2, n.y - 2, 2, 2);
+    });
+    g.fillStyle(0xffffff, 0.8);
+    [[board.x + 8, board.y + 7], [board.x + board.w - 10, board.y + 9]].forEach(([x, y]) => g.fillRect(x, y, 2, 2));
+  }
+
+  private addSink(x: number, y: number): void {
+    const g = this.add.graphics().setDepth(1.35);
+    g.fillStyle(INK, 0.12).fillEllipse(x, y + 5, 22, 4);
+    g.fillStyle(0x8fa1ad, 1).fillEllipse(x, y, 20, 9);
+    g.fillStyle(0xdfe8ec, 1).fillEllipse(x, y - 1, 16, 6);
+    g.fillStyle(0x6f8fa5, 1).fillEllipse(x, y, 5, 2);
+    g.fillStyle(0x8fa1ad, 1).fillRect(x - 1, y - 13, 2, 9);
+    g.fillStyle(0xb8c7cf, 1).fillRect(x - 1, y - 13, 7, 2);
+    g.fillStyle(0x5f7a88, 1).fillRect(x + 4, y - 13, 2, 3);
+    g.fillStyle(0xffffff, 0.4).fillRect(x - 6, y - 3, 4, 1);
+  }
+
+  private addPaperTowel(x: number, y: number): void {
+    const g = this.add.graphics().setDepth(1.35);
+    g.fillStyle(INK, 0.12).fillEllipse(x, y + 4, 12, 3);
+    g.fillStyle(0x8fa1ad, 1).fillRect(x - 5, y - 3, 10, 3);
+    g.fillStyle(0xf7f3e9, 1).fillRect(x - 4, y - 12, 8, 10);
+    g.fillStyle(0xffffff, 1).fillRect(x - 4, y - 12, 8, 2);
+    g.fillStyle(0xd3dce0, 1).fillRect(x - 4, y - 4, 8, 1);
+    g.fillStyle(0xffffff, 0.9).fillRect(x + 4, y - 8, 3, 5);
+    g.fillStyle(0xffffff, 0.7).fillRect(x + 5, y - 8, 1, 4);
+  }
+
+  private addGlassShine(x: number, y: number, w: number, h: number): void {
+    const g = this.add.graphics().setDepth(1.36);
+    g.lineStyle(1, 0xffffff, 0.18);
+    g.beginPath(); g.moveTo(x + w * 0.18, y + 4); g.lineTo(x + w * 0.42, y + h - 4); g.strokePath();
+    g.beginPath(); g.moveTo(x + w * 0.28, y + 4); g.lineTo(x + w * 0.52, y + h - 4); g.strokePath();
+    g.fillStyle(0xffffff, 0.1).fillRect(x + w * 0.62, y + 6, 3, h - 12);
+  }
+
+  private addCeilingLight(x: number, y: number, w: number, color: number, glow: number): void {
+    const fixture = this.add.graphics().setDepth(0.55);
+    fixture.fillStyle(0x8fa1ad, 1).fillRect(x, y, w, 3);
+    fixture.fillStyle(color, 1).fillRect(x + 2, y + 1, w - 4, 1);
+    const light = this.add.graphics().setDepth(1.4);
+    light.fillStyle(glow, 0.08).fillRect(x - 10, y + 4, w + 20, 46);
+    light.fillStyle(glow, 0.05).fillRect(x - 18, y + 4, w + 36, 90);
+  }
+
+  private addSafetySign(x: number, y: number, w: number, h: number): void {
+    const g = this.add.graphics().setDepth(0.6);
+    g.fillStyle(0xf5d77e, 1).fillRect(x, y, w, h);
+    g.lineStyle(1, 0x4b4453, 0.8).strokeRect(x, y, w, h);
+    g.fillStyle(0x4b4453, 1).fillRect(x + 2, y + 2, w - 4, 2);
+    g.fillStyle(0xd85c5c, 1).fillTriangle(x + 4, y + h - 4, x + 9, y + 5, x + 14, y + h - 4);
+    g.fillStyle(0x4b4453, 1).fillRect(x + 8, y + 8, 2, 4);
+    g.fillRect(x + 8, y + 13, 2, 1);
+  }
+
+  private decorChildRoom(): void {
+    const wp = this.add.graphics().setDepth(0.45);
+    wp.fillStyle(0xffffff, 0.35);
+    [[38, 84, 14, 4], [120, 170, 18, 4], [58, 170, 12, 3]].forEach(([x, y, w, h]) => wp.fillEllipse(x, y, w, h));
+    wp.fillStyle(0xf4d35e, 0.35);
+    [[20, 78], [150, 78], [70, 92], [110, 88], [30, 172], [160, 174]].forEach(([x, y]) => {
+      wp.fillRect(x - 2, y, 4, 1); wp.fillRect(x, y - 2, 1, 4);
+    });
+
+    this.addWallFrame(12, 72, 26, 22, 'sun');
+    this.addWallClock(100, 80, 8);
+    this.addWallShelf(44, 82, 38);
+
+    const win = this.add.graphics().setDepth(0.65);
+    win.fillStyle(0xffffff, 0.65);
+    win.fillEllipse(136, 102, 12, 4); win.fillEllipse(144, 98, 8, 3);
+    win.fillEllipse(158, 112, 9, 3);
+    win.lineStyle(1, 0x6f8fa5, 0.7);
+    win.beginPath(); win.moveTo(158, 100); win.lineTo(160, 98); win.lineTo(162, 100); win.strokePath();
+    this.addPottedPlant(160, 156, 0.85, 1.5);
+    this.addSunbeam([[126, 92], [170, 92], [118, 202], [62, 202]], 0xf4d35e, 0.055);
+
+    const board = this.level.zones.find(z => z.id === 'tablero');
+    if (board) this.addCorkNotes(board);
+
+    this.addStool(62, 198, 'wood');
+    this.addPottedPlant(166, 194, 0.9, 1.5);
+    const toys = this.add.graphics().setDepth(1.46);
+    toys.fillStyle(0xd85c5c, 1).fillRect(148, 206, 7, 7);
+    toys.fillStyle(0xf5d77e, 1).fillRect(156, 206, 7, 7);
+    toys.fillStyle(0xffffff, 0.8).fillRect(150, 208, 2, 1);
+    toys.lineStyle(1, INK, 0.5).strokeRect(148, 206, 7, 7);
+    toys.strokeRect(156, 206, 7, 7);
+
+    const desk = this.level.zones.find(z => z.id === 'escritorio');
+    if (desk) {
+      const d = this.add.graphics().setDepth(1.35);
+      d.fillStyle(0xf5d77e, 1).fillRect(desk.x + 8, desk.y + 7, 12, 2);
+      d.fillStyle(0xd99a7e, 1).fillTriangle(desk.x + 20, desk.y + 7, desk.x + 20, desk.y + 9, desk.x + 23, desk.y + 8);
+      d.fillStyle(0x4b4453, 1).fillRect(desk.x + 8, desk.y + 7, 2, 2);
+      d.fillStyle(0xf4d35e, 0.9).fillRect(desk.x + 40, desk.y + 9, 3, 1);
+    }
+  }
+
+  private decorUniversityLab(): void {
+    this.addCeilingLight(52, 21, 76, 0xedf2f4, 0xbee9e8);
+    this.addPoster(144, 26, 30, 38, 'safety');
+    const win = this.add.graphics().setDepth(0.6);
+    win.fillStyle(0x8fa1ad, 1).fillRect(104, 26, 34, 30);
+    win.fillStyle(0xdfe8ec, 1).fillRect(106, 28, 30, 26);
+    win.fillStyle(0xc9d6dc, 0.8).fillRect(108, 30, 26, 22);
+    win.lineStyle(1, 0x8fa1ad, 0.9);
+    for (let x = 114; x < 134; x += 6) { win.beginPath(); win.moveTo(x, 29); win.lineTo(x, 53); win.strokePath(); }
+    for (let y = 36; y < 53; y += 7) { win.beginPath(); win.moveTo(107, y); win.lineTo(135, y); win.strokePath(); }
+    win.fillStyle(0xffffff, 0.25).fillRect(108, 30, 8, 2);
+    const wear = this.add.graphics().setDepth(0.55);
+    wear.lineStyle(1, 0x9aaab3, 0.25);
+    wear.beginPath(); wear.moveTo(18, 40); wear.lineTo(24, 46); wear.lineTo(22, 52); wear.strokePath();
+    wear.fillStyle(0x9aaab3, 0.12).fillRect(72, 34, 12, 2);
+    wear.fillStyle(0x9aaab3, 0.1).fillRect(28, 150, 18, 2);
+
+    this.addSink(20, 80);
+    this.addPaperTowel(104, 80);
+    const bench = this.level.zones.find(z => z.id === 'mesada');
+    if (bench) {
+      const g = this.add.graphics().setDepth(1.35);
+      g.fillStyle(0x3f4f5a, 1).fillRect(bench.x + 10, bench.y + 44, 24, 3);
+      g.fillStyle(0x8fa1ad, 0.8).fillRect(bench.x + 12, bench.y + 45, 20, 1);
+      g.fillStyle(0xd3dce0, 0.6).fillRect(bench.x + 60, bench.y + 7, 18, 1);
+      g.fillStyle(0x2f3f4a, 0.3).fillRect(bench.x + 20, bench.y + 30, 6, 1);
+      g.fillRect(bench.x + 82, bench.y + 36, 9, 1);
+    }
+
+    this.addRug(26, 190, 58, 17, 0xc3ced4, 0xd3dce0, 0x9aaab3);
+    this.addStool(46, 184, 'metal');
+    this.addBin(86, 178, 'metal');
+    const floor = this.add.graphics().setDepth(1.46);
+    floor.fillStyle(0x8fa1ad, 0.5).fillEllipse(108, 204, 8, 4);
+    floor.fillStyle(0x5f7a88, 0.4).fillEllipse(108, 204, 4, 2);
+    floor.lineStyle(1, 0xffffff, 0.2).strokeEllipse(108, 204, 10, 5);
+  }
+
+  private decorClassroom(): void {
+    this.addCeilingLight(46, 21, 88, 0xf7f3e9, 0xf4d35e);
+    this.addWallClock(140, 78, 8);
+    const win = this.add.graphics().setDepth(0.65);
+    win.fillStyle(0xffffff, 0.65);
+    win.fillEllipse(138, 34, 12, 4); win.fillEllipse(158, 42, 9, 3);
+    win.lineStyle(1, 0x6f8fa5, 0.7);
+    win.beginPath(); win.moveTo(158, 34); win.lineTo(160, 32); win.lineTo(162, 34); win.strokePath();
+    win.fillStyle(0x6fbf9f, 0.6);
+    win.fillEllipse(136, 62, 14, 10); win.fillEllipse(146, 60, 12, 12); win.fillEllipse(158, 63, 16, 9);
+    win.fillStyle(0x4f8f78, 0.5).fillRect(132, 65, 38, 3);
+    this.addPottedPlant(166, 70, 0.8, 1.5);
+
+    const bx = 4, by = 24;
+    const chalk = this.add.graphics().setDepth(0.66);
+    chalk.lineStyle(1, 0xf7f3e9, 0.7);
+    chalk.beginPath(); chalk.moveTo(bx + 78, by + 8); chalk.lineTo(bx + 88, by + 16); chalk.strokePath();
+    chalk.fillStyle(0xf7f3e9, 0.7).fillTriangle(bx + 88, by + 16, bx + 84, by + 15, bx + 87, by + 12);
+    for (let i = 0; i < 3; i++) {
+      const cx = bx + 92 + i * 9, cy = by + 36;
+      chalk.strokeCircle(cx, cy, 4);
+      chalk.fillStyle(0xf7f3e9, 0.5).fillCircle(cx + (i === 1 ? 1 : 0), cy, 1);
+      if (i < 2) { chalk.beginPath(); chalk.moveTo(cx + 5, cy); chalk.lineTo(cx + 7, cy); chalk.strokePath(); }
+    }
+    chalk.fillStyle(0xf7f3e9, 0.6).fillRect(bx + 10, by + 8, 12, 1);
+    chalk.fillRect(bx + 10, by + 11, 8, 1);
+    chalk.fillStyle(0xffffff, 0.25).fillRect(bx + 10, by + 44, 28, 1);
+
+    this.addRug(24, 190, 72, 18, 0x6fbf9f, 0xa8dcc6, 0x3f7f68);
+    this.addChair(62, 196, 'wood');
+    this.addPottedPlant(166, 194, 0.9, 1.5);
+    const books = [
+      { x: 154, y: 184, w: 12, h: 3, c: 0xf2a7b8 },
+      { x: 156, y: 181, w: 10, h: 3, c: 0x9cc7e8 },
+      { x: 155, y: 178, w: 11, h: 3, c: 0xf5d77e }
+    ];
+    const bg = this.add.graphics().setDepth(1.5);
+    books.forEach(b => {
+      bg.fillStyle(b.c, 1).fillRect(b.x, b.y, b.w, b.h);
+      bg.fillStyle(0xffffff, 0.25).fillRect(b.x + 1, b.y, b.w - 2, 1);
+    });
+    bg.lineStyle(1, 0x7d5133, 0.4).strokeRect(154, 184, 12, 3);
+
+    const desk = this.level.zones.find(z => z.id === 'escritorio');
+    if (desk) {
+      const g = this.add.graphics().setDepth(1.35);
+      g.lineStyle(1, 0x9b6b45, 0.35).strokeEllipse(desk.x + 14, desk.y + 10, 8, 4);
+      g.fillStyle(0xf5d77e, 1).fillRect(desk.x + 28, desk.y + 8, 10, 2);
+      g.fillStyle(0xd99a7e, 1).fillTriangle(desk.x + 38, desk.y + 8, desk.x + 38, desk.y + 10, desk.x + 41, desk.y + 9);
+    }
+  }
+
+  private decorMasterLab(): void {
+    this.addCeilingLight(50, 21, 80, 0xedf2f4, 0xbee9e8);
+    this.addWallClock(100, 124, 6);
+    this.addSafetySign(8, 120, 20, 10);
+    const bench = this.level.zones.find(z => z.id === 'mesada');
+    if (bench) {
+      const g = this.add.graphics().setDepth(1.35);
+      g.fillStyle(0x84c7ae, 0.35).fillCircle(bench.x + bench.w - 36, bench.y + 20, 5);
+      g.fillStyle(0x2f5f57, 0.5).fillCircle(bench.x + bench.w - 38, bench.y + 19, 1);
+      g.fillCircle(bench.x + bench.w - 34, bench.y + 19, 1);
+      g.fillCircle(bench.x + bench.w - 36, bench.y + 22, 1);
+      g.fillStyle(0x5f7a88, 1).fillRect(bench.x + 12, bench.y + 44, 20, 2);
+      g.fillStyle(0xd3dce0, 0.6).fillRect(bench.x + 70, bench.y + 8, 22, 1);
+      g.fillStyle(0x2f3f4a, 0.3).fillRect(bench.x + 44, bench.y + 34, 7, 1);
+    }
+    this.addSink(20, 80);
+    this.addPaperTowel(160, 80);
+    const board = this.level.zones.find(z => z.id === 'tablero');
+    if (board) this.addCorkNotes(board);
+    this.addRug(100, 180, 68, 24, 0x9cc7e8, 0xdfe8ec, 0x5f7a88);
+    this.addChair(132, 190, 'metal');
+    this.addBin(92, 178, 'metal');
+    const floor = this.add.graphics().setDepth(1.46);
+    floor.fillStyle(0x8fa1ad, 0.4).fillEllipse(60, 202, 10, 4);
+    floor.lineStyle(1, 0xffffff, 0.2).strokeEllipse(60, 202, 12, 5);
+    this.addPottedPlant(166, 138, 0.65, 1.35);
+  }
+
+  private decorFinalLab(): void {
+    this.addCeilingLight(50, 19, 80, 0xf7f3e9, 0xf4d35e);
+    const view = this.add.graphics().setDepth(0.65);
+    view.fillStyle(0xffffff, 0.7);
+    view.fillEllipse(38, 33, 16, 5); view.fillEllipse(50, 30, 10, 4);
+    view.fillEllipse(124, 38, 12, 4);
+    view.lineStyle(1, 0x6f8fa5, 0.7);
+    view.beginPath(); view.moveTo(148, 30); view.lineTo(151, 27); view.lineTo(154, 30); view.strokePath();
+    view.fillStyle(0x6fbf9f, 0.55);
+    view.fillEllipse(24, 54, 22, 12); view.fillEllipse(42, 56, 18, 10); view.fillEllipse(140, 55, 26, 12); view.fillEllipse(160, 56, 18, 10);
+    view.fillStyle(0x4f8f78, 0.45).fillRect(10, 56, 160, 3);
+    view.lineStyle(1, 0x4f8f78, 0.7);
+    view.beginPath(); view.moveTo(12, 24); view.lineTo(18, 32); view.lineTo(14, 40); view.lineTo(22, 48); view.strokePath();
+    view.fillStyle(0x6fbf9f, 0.8).fillEllipse(18, 32, 4, 2); view.fillEllipse(14, 40, 4, 2); view.fillEllipse(22, 48, 4, 2);
+    this.addSunbeam([[10, 60], [170, 60], [180, 216], [0, 216]], 0xf4d35e, 0.05);
+
+    this.addWallFrame(150, 116, 20, 12, 'award');
+    this.addWallClock(90, 122, 6);
+    this.addPottedPlant(70, 130, 0.7, 1.5);
+
+    const vit = this.level.zones.find(z => z.id === 'vitrina');
+    if (vit) {
+      this.addGlassShine(vit.x + 6, vit.y + 8, vit.w - 12, vit.h - 16);
+      const g = this.add.graphics().setDepth(1.35);
+      g.fillStyle(0xf5d77e, 0.9).fillRect(vit.x + vit.w / 2 - 10, vit.y + 4, 20, 3);
+      g.fillStyle(0x7d5133, 0.5).fillRect(vit.x + vit.w / 2 - 10, vit.y + 7, 20, 1);
+    }
+
+    this.addSink(20, 76);
+    this.addPaperTowel(160, 76);
+    const bench = this.level.zones.find(z => z.id === 'mesada');
+    if (bench) {
+      const g = this.add.graphics().setDepth(1.35);
+      g.fillStyle(0x7d5133, 0.5).fillRect(bench.x + 12, bench.y + 42, 28, 1);
+      g.fillStyle(0xdfb48c, 0.4).fillRect(bench.x + 70, bench.y + 8, 26, 1);
+      g.fillStyle(0x5f3e2a, 0.25).fillRect(bench.x + 44, bench.y + 30, 9, 1);
+    }
+
+    this.addRug(100, 176, 68, 28, 0xf2a7b8, 0xfff3e2, 0xb96f82);
+    this.addChair(132, 188, 'wood');
+    this.addBin(92, 176, 'paper');
+    this.addPottedPlant(166, 194, 0.9, 1.5);
+    const glow = this.add.graphics().setDepth(1.34);
+    glow.fillStyle(0xf5d77e, 0.1).fillCircle(159, 154, 14);
+    glow.fillStyle(0xf5d77e, 0.06).fillCircle(159, 154, 24);
+  }
+
   /** Casillero 3/4: tapa visible, lateral, interior profundo y base en el piso. */
   private drawCabinet(z: ZoneDef): void {
     const g = this.add.graphics().setDepth(1.3);
@@ -1282,7 +1752,13 @@ export class LevelScene extends Phaser.Scene {
     for (let x = 3; x < w - 3; x += 5) px(x, 2, 1, h - 4, '#35505f');
     ctx.globalAlpha = 1;
 
-    // Línea de apoyo del rótulo (el texto se dibuja encima).
+    // Rótulo y pequeña pegatina de seguridad.
+    px(8, 7, w - 16, 8, '#f6efdc');
+    px(9, 8, w - 18, 1, '#d3dce0');
+    px(10, 11, w - 20, 1, '#8fa1ad');
+    px(10, 13, 8, 1, '#5f7a88');
+    px(w - 18, 9, 4, 4, '#f5d77e');
+    px(w - 17, 10, 2, 2, '#d85c5c');
     px(8, 17, w - 16, 1, '#6f9cbb');
 
     // Manija y bisagras.
